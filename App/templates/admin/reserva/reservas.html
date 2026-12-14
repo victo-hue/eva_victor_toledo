@@ -1,0 +1,407 @@
+{% extends "base.html" %} {% load static %} {% block content %}
+<link
+  rel="stylesheet"
+  href="{% static 'css/librerias/flatpickr.min.css' %}"
+/>
+<!-- ── Migas de Pan (Breadcrumb Navigation) ── -->
+<div class="container pt-5 mt-4 mt-lg-5 mb-3" data-aos="fade-down" data-aos-duration="600">
+    <nav aria-label="breadcrumb" class="breadcrumb-shell d-inline-flex align-items-center bg-white rounded-pill px-4 py-2 shadow-sm border border-light-subtle">
+        <ol class="breadcrumb mb-0 align-items-center small fw-medium flex-wrap" style="margin-left: 0; padding-left: 0; display: flex;">
+            <li class="breadcrumb-item">
+                <a href="{% url 'index' %}" class="text-decoration-none text-muted hover-success d-inline-flex align-items-center gap-1 transition-all">
+                    <i class="bi bi-house-door-fill text-success"></i>
+                    <span>Inicio</span>
+                </a>
+            </li>
+            <li class="breadcrumb-item">
+                <a href="{% url 'tours' %}" class="text-decoration-none text-muted hover-success d-inline-flex align-items-center gap-1 transition-all">
+                    <i class="bi bi-map-fill text-success"></i>
+                    <span>Tours y Destinos</span>
+                </a>
+            </li>
+            <li class="breadcrumb-item active fw-bold d-inline-flex align-items-center gap-1" aria-current="page" style="color: #2c6e3c;">
+                <i class="bi bi-calendar-check-fill me-1" style="color: #2c6e3c;"></i>
+                <span>Reservar</span>
+            </li>
+        </ol>
+    </nav>
+</div>
+
+<main class="container mb-5">
+  <div class="row g-4 align-items-start justify-content-center mb-5">
+    <div class="col-12 col-lg-5" data-aos="fade-right" data-aos-duration="800">
+      <div
+        class="ratio ratio-16x9 shadow-sm rounded-4 overflow-hidden border bg-light position-relative"
+      >
+        {% if paquete and paquete.imagen %}
+        <img
+          src="{{ paquete.imagen.url }}"
+          class="w-100 h-100 object-fit-cover"
+          alt="{{ paquete.nombre }}"
+        />
+        {% else %}
+        <img
+          src="{% static 'img/carousel/paramo.webp' %}"
+          class="w-100 h-100 object-fit-cover"
+          alt="Paisaje por defecto"
+        />
+        {% endif %}
+      </div>
+
+      {% if paquete %}
+      <div class="card border shadow-sm rounded-4 mt-3 overflow-hidden">
+        <div class="card-body p-3 p-sm-4">
+          <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+            <h5 class="fw-bold text-dark mb-0 fs-6 fs-sm-5 d-flex align-items-center">
+              <i class="bi bi-compass text-success me-2 flex-shrink-0"></i>Información del paquete
+            </h5>
+            {% if paquete.categoria %}
+            <span class="badge bg-light text-dark border rounded-pill px-2.5 py-1.5 fw-semibold small text-truncate" style="max-width: 170px;">
+              <i class="bi bi-tag text-success me-1"></i>{{ paquete.categoria.nombre }}
+            </span>
+            {% endif %}
+          </div>
+          <div class="row g-2 mb-3">
+            <div class="col-4">
+              <div class="border rounded-3 p-2 px-1 text-center bg-light h-100">
+                <i class="bi bi-sun text-warning d-block mb-1"></i>
+                <small class="fw-bold text-dark d-block text-truncate" style="font-size: 0.8rem;">{{ paquete.dias_duracion }} días</small>
+              </div>
+            </div>
+            <div class="col-4">
+              <div class="border rounded-3 p-2 px-1 text-center bg-light h-100">
+                <i class="bi bi-moon text-secondary d-block mb-1"></i>
+                <small class="fw-bold text-dark d-block text-truncate" style="font-size: 0.8rem;">{{ paquete.noches_duracion }} noches</small>
+              </div>
+            </div>
+            <div class="col-4">
+              <div class="border rounded-3 p-2 px-1 text-center bg-light h-100">
+                <i class="bi bi-clock text-secondary d-block mb-1"></i>
+                <small class="fw-bold text-dark d-block text-truncate" style="font-size: 0.8rem;">{{ paquete.hora_encuentro|time:"H:i" }}</small>
+              </div>
+            </div>
+          </div>
+          <div class="small mb-3 text-break">
+            <span class="text-muted d-block mb-1">Punto de encuentro</span>
+            <strong class="text-dark d-flex align-items-start gap-1">
+              <i class="bi bi-geo-alt-fill text-success flex-shrink-0 mt-0.5"></i>
+              <span>{{ paquete.punto_encuentro }}</span>
+            </strong>
+          </div>
+          {% if paquete.descripcion %}
+          <div class="mb-3">
+            <span class="text-muted d-block mb-1 small fw-semibold">Descripción</span>
+            <div class="d-flex align-items-start gap-1">
+              <p class="small text-secondary mb-0 text-break lh-sm flex-grow-1">
+                {{ paquete.descripcion|truncatechars:140 }}
+              </p>
+              <button
+                type="button"
+                class="btn btn-sm btn-outline-secondary rounded-circle d-inline-flex align-items-center justify-content-center flex-shrink-0 p-0 border shadow-xs"
+                style="width: 19px; height: 19px; font-size: 11px; font-weight: 700; line-height: 1; margin-top: 1px;"
+                data-bs-toggle="popover"
+                data-bs-trigger="focus"
+                data-bs-placement="top"
+                data-bs-title="Descripción: {{ paquete.nombre }}"
+                data-bs-content="{{ paquete.descripcion }}"
+                title="Ver descripción completa"
+              >
+                !
+              </button>
+            </div>
+          </div>
+          {% endif %}
+          {% if paquete.actividades.all %}
+          <div class="small">
+            <span class="text-muted d-block mb-2 fw-semibold">Actividades incluidas</span>
+            <div class="d-flex flex-column gap-2">
+              {% for actividad in paquete.actividades.all %}
+              <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 border rounded-3 p-2.5 bg-white">
+                <span class="fw-semibold text-dark small d-flex align-items-center min-w-0" style="max-width: 100%;">
+                  <i class="bi bi-check-circle-fill text-success me-2 flex-shrink-0"></i>
+                  <span class="text-break">{{ actividad.nombre }}</span>
+                </span>
+                <div class="ms-auto flex-shrink-0">
+                  {% if actividad.apto_menores %}
+                  <span class="badge bg-success-subtle text-success border border-success-subtle rounded-pill px-2.5 py-1" style="font-size: 0.72rem;">
+                    <i class="bi bi-people-fill me-1"></i>Apta menores
+                  </span>
+                  {% else %}
+                  <span class="badge bg-secondary-subtle text-secondary border rounded-pill px-2.5 py-1" style="font-size: 0.72rem;">
+                    <i class="bi bi-person-slash me-1"></i>Solo adultos
+                  </span>
+                  {% endif %}
+                </div>
+              </div>
+              {% endfor %}
+            </div>
+          </div>
+          {% endif %}
+        </div>
+      </div>
+      {% endif %}
+    </div>
+
+    <div class="col-12 col-lg-6 col-xl-5" data-aos="fade-left" data-aos-duration="800">
+      <div
+        class="card shadow-sm border h-100 card-reserva rounded-4 overflow-hidden"
+      >
+        <div
+          class="card-header text-center py-3 bg-white border-0"
+          data-aos="fade-up"
+          data-aos-delay="100"
+        >
+          <h3 class="mb-0 fw-bold header-reserva text-dark">Haz tu Reserva</h3>
+          {% if paquete %}
+          <p
+            class="fw-semibold mb-0 mt-2 small bg-white border border-success-subtle text-success d-inline-block px-3 py-1 rounded-pill shadow-sm"
+          >
+            <i class="bi bi-geo-alt-fill me-1"></i>{{ paquete.nombre }}
+          </p>
+          {% endif %}
+        </div>
+
+        <div class="card-body p-4 pt-0 position-relative">
+          {% if not user.is_authenticated %}
+          <div class="overlay-blur">
+            <div class="overlay-content text-center" data-aos="zoom-in">
+              <i class="bi bi-lock-fill display-4 mb-3 text-success"></i>
+              <h5 class="fw-bold">Inicia sesión o regístrate</h5>
+              <p class="small mb-3">
+                Para realizar una reserva necesitas tener una cuenta en Monagua.
+              </p>
+              <div class="d-flex gap-2 justify-content-center">
+                <a
+                  href="{% url 'login' %}?next={{ request.get_full_path|urlencode }}"
+                  class="btn btn-confirmar btn-sm text-white shadow-sm"
+                >
+                  Iniciar Sesión
+                </a>
+                <a
+                  href="{% url 'registro' %}?next={{ request.get_full_path|urlencode }}"
+                  class="btn btn-outline-success btn-sm"
+                >
+                  Registrarse
+                </a>
+              </div>
+            </div>
+          </div>
+          {% endif %}
+
+          <form
+            action="{% if paquete %}{% url 'guardar_reserva' paquete.id %}{% else %}#{% endif %}"
+            method="POST"
+            id="form-reserva-tour"
+            data-no-confirm="true"
+          >
+            {% csrf_token %}
+
+            <div class="mb-4 mt-2" data-aos="fade-up" data-aos-delay="200">
+              <label class="form-label fw-bold text-dark mb-2"
+                ><i class="bi bi-calendar-event text-success me-2"></i>Fecha de
+                tu Aventura</label
+              >
+              <div class="input-group shadow-sm rounded-3 overflow-hidden">
+                <span class="input-group-text bg-light text-secondary border-0"
+                  ><i class="bi bi-calendar-date"></i
+                ></span>
+                <input
+                  type="text"
+                  name="fecha"
+                  id="fecha_input"
+                  class="form-control form-control-lg bg-light border-0 px-3"
+                  placeholder="Selecciona la fecha de tu aventura..."
+                  required
+                  onchange="updatePrice()"
+                  style="cursor: pointer"
+                  readonly
+                />
+              </div>
+              <div class="d-flex align-items-center gap-3 mt-2 px-1" style="font-size: 0.78rem;">
+                <span class="d-inline-flex align-items-center gap-1 text-muted">
+                  <span class="rounded-circle d-inline-block bg-success bg-opacity-75" style="width: 8px; height: 8px;"></span>
+                  Días con temporada vigente (disponibles)
+                </span>
+                <span class="d-inline-flex align-items-center gap-1 text-muted">
+                  <span class="rounded-circle d-inline-block bg-secondary bg-opacity-25" style="width: 8px; height: 8px;"></span>
+                  Días no vigentes o sin tarifa
+                </span>
+              </div>
+            </div>
+
+            <div class="mb-4" data-aos="fade-up" data-aos-delay="300">
+              <label class="form-label fw-bold text-dark mb-3"
+                ><i class="bi bi-people-fill text-success me-2"></i
+                >Pasajeros</label
+              >
+
+              <div
+                class="d-flex justify-content-between align-items-center mb-3 p-3 bg-light rounded-4 border border-light shadow-sm"
+              >
+                <div>
+                  <h6 class="mb-0 fw-bold text-dark">Adultos</h6>
+                  <small class="text-muted">Mayores de 12 años</small>
+                </div>
+                <div class="d-flex align-items-center gap-3">
+                  <button
+                    type="button"
+                    class="btn btn-white border shadow-sm rounded-circle d-flex align-items-center justify-content-center"
+                    onclick="updateCount('adultos', -1)"
+                  >
+                    <i class="bi bi-dash fw-bold"></i>
+                  </button>
+                  <span id="adultos_count" class="fw-bold fs-5"
+                    >1</span
+                  >
+                  <input
+                    type="hidden"
+                    name="adultos"
+                    id="adultos_input"
+                    value="1"
+                  />
+                  <input
+                    type="hidden"
+                    name="numero_personas"
+                    id="numero_personas_compat"
+                    value="1"
+                  />
+                  <button
+                    type="button"
+                    class="btn btn-outline-success bg-white shadow-sm rounded-circle d-flex align-items-center justify-content-center"
+                    onclick="updateCount('adultos', 1)"
+                  >
+                    <i class="bi bi-plus fw-bold"></i>
+                  </button>
+                </div>
+              </div>
+
+              <div
+                class="d-flex justify-content-between align-items-center p-3 bg-light rounded-4 border border-light shadow-sm"
+              >
+                <div>
+                  <h6 class="mb-0 fw-bold text-dark">Menores</h6>
+                  <small class="text-muted">De 2 a 11 años</small>
+                </div>
+                <div class="d-flex align-items-center gap-3">
+                  <button
+                    type="button"
+                    class="btn btn-white border shadow-sm rounded-circle d-flex align-items-center justify-content-center"
+                    onclick="updateCount('menores', -1)"
+                  >
+                    <i class="bi bi-dash fw-bold"></i>
+                  </button>
+                  <span id="menores_count" class="fw-bold fs-5"
+                    >0</span
+                  >
+                  <input
+                    type="hidden"
+                    name="menores"
+                    id="menores_input"
+                    value="0"
+                  />
+                  <button
+                    type="button"
+                    class="btn btn-outline-success bg-white shadow-sm rounded-circle d-flex align-items-center justify-content-center"
+                    onclick="updateCount('menores', 1)"
+                  >
+                    <i class="bi bi-plus fw-bold"></i>
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <div
+              id="total_reserva_display"
+              class="mb-3 text-center p-3 rounded-4 bg-light border border-light shadow-sm"
+              data-aos="fade-up"
+              data-aos-delay="400"
+            >
+              <small class="text-muted"
+                >Selecciona una fecha para ver el precio.</small
+              >
+            </div>
+
+            <div class="p-3 mb-3 rounded-4 bg-success bg-opacity-10 border border-success border-opacity-25 small" data-aos="fade-up" data-aos-delay="425">
+              <div class="d-flex align-items-start gap-2 mb-1.5">
+                <i class="bi bi-shield-check text-success mt-0.5"></i>
+                <span class="text-dark"><strong>Reserva flexible:</strong> Cancelación gratuita (100% reembolso) hasta más de 10 días antes del tour.</span>
+              </div>
+              <div class="d-flex align-items-start gap-2">
+                <i class="bi bi-wallet2 text-success mt-0.5"></i>
+                <span class="text-secondary">Pago directo sin recargos por transferencia o Nequi/Daviplata subiendo tu comprobante digital.</span>
+              </div>
+            </div>
+
+            <div
+              class="form-check mb-4 mt-2"
+              data-aos="fade-up"
+              data-aos-delay="450"
+            >
+              <input
+                class="form-check-input border-secondary shadow-sm"
+                type="checkbox"
+                id="terminos"
+                required
+              />
+              <label class="form-check-label small text-muted" for="terminos">
+                He leído y acepto los
+                <a
+                  href="{% url 'terminos' %}"
+                  target="_blank"
+                  class="text-decoration-none link-verde fw-semibold"
+                  >Términos y Condiciones, Políticas de Pago y Reembolso</a
+                >
+              </label>
+            </div>
+
+            <div class="d-grid mt-2" data-aos="fade-up" data-aos-delay="500">
+              <button
+                id="submit_reserva_btn"
+                class="btn btn-confirmar rounded-pill py-3 fs-5 shadow-sm fw-bold transition-all d-flex align-items-center justify-content-center"
+                type="submit"
+                data-auth="{% if user.is_authenticated %}true{% else %}false{% endif %}"
+                {% if not user.is_authenticated %}disabled{% endif %}
+                title="Confirmar y registrar mi reserva en el sistema"
+              >
+                <span>Confirmar Reserva</span>
+              </button>
+            </div>
+
+            <div class="" id="contenedor-tarifas">
+              {% for tarifa in paquete.tarifas.all %}
+              <span
+                class="tarifa-item"
+                data-inicio="{{ tarifa.temporada.fecha_inicio|date:'Y-m-d' }}"
+                data-fin="{{ tarifa.temporada.fecha_fin|date:'Y-m-d' }}"
+                data-adulto="{{ tarifa.precio_adulto|stringformat:'f' }}"
+                data-menor="{{ tarifa.precio_menor|stringformat:'f' }}"
+              >
+              </span>
+              {% endfor %}
+            </div>
+            <div class="d-none" id="contenedor-promociones">
+              {% for pp in paquete.paquetepromocion_set.all %}
+              {% if pp.promocion.activa %}
+              <span
+                class="promocion-item"
+                data-nombre="{{ pp.promocion.nombre }}"
+                data-inicio="{{ pp.promocion.fecha_inicio|date:'Y-m-d' }}"
+                data-fin="{{ pp.promocion.fecha_fin|date:'Y-m-d' }}"
+                data-porcentaje="{{ pp.promocion.porcentaje_descuento }}"
+                data-val-adulto="{{ pp.valor_adulto_condescuento|stringformat:'f' }}"
+                data-val-menor="{{ pp.valor_menor_condescuento|stringformat:'f' }}"
+              >
+              </span>
+              {% endif %}
+              {% endfor %}
+            </div>
+            <script src="{% static 'js/librerias/flatpickr.min.js' %}"></script>
+            <script src="{% static 'js/librerias/flatpickr_es.js' %}"></script>
+            <script src="{% static 'js/reserva.js' %}?v={% now 'U' %}"></script>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</main>
+{% endblock %}

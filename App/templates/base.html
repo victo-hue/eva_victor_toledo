@@ -1,0 +1,123 @@
+{% load static %}
+<!doctype html>
+<html lang="{{ request.LANGUAGE_CODE|default:'es' }}">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <link
+      rel="preload"
+      as="image"
+      href="{% static 'img/Fondo.webp' %}"
+      fetchpriority="high"
+    />
+
+    <link href="{% static 'css/bootstrap.min.css' %}" rel="stylesheet" />
+    <link
+      rel="stylesheet"
+      href="{% static 'css/librerias/iconos_fontawesome.min.css' %}"
+    />
+    <link
+      rel="stylesheet"
+      href="{% static 'css/librerias/iconos_bootstrap.min.css' %}"
+    />
+    <link
+      rel="stylesheet"
+      href="{% static 'css/librerias/fuente_poppins.css' %}"
+    />
+    <link rel="stylesheet" href="{% static 'css/styles.css' %}?v=2.8" />
+    <link
+      rel="stylesheet"
+      href="{% static 'css/librerias/animaciones_scroll_aos.css' %}"
+    />
+    <link rel="stylesheet" href="{% static 'css/condy_chat.css' %}" />
+
+    <link rel="icon" type="image/x-icon" href="{% static 'img/monagua_log.ico' %}" />
+    <link rel="shortcut icon" type="image/x-icon" href="{% static 'img/monagua_log.ico' %}" />
+    <link rel="icon" type="image/webp" href="{% static 'img/monagua_log.webp' %}" />
+    <link rel="apple-touch-icon" href="{% static 'img/logo_monagua.webp' %}" />
+
+    <title>{% block titulo %}Monagua{% endblock %}</title>
+  </head>
+  <body class="d-flex flex-column min-vh-100">
+    <a href="#main-content" class="visually-hidden-focusable p-3 bg-primary text-white position-absolute z-3">Saltar al contenido principal</a>
+    {% block navbar %}{% include 'partials/header.html' %}{% endblock %}
+
+    <main id="main-content" class="wrapper flex-grow-1 {% block main_class %}{% endblock %}">
+      <div class="content-wrapper">{% block content %}{% endblock %}</div>
+    </main>
+
+    {% block footer %}{% include 'partials/footer.html' %}{% endblock %}
+
+    <!-- Componentes Flotantes Globales -->
+    {% include 'partials/accesibilidad.html' %}
+    {% block mascota %}
+      {% include 'partials/mascota.html' %}
+    {% endblock %}
+
+    <script src="{% static 'js/librerias/bootstrap.paquete.min.js' %}"></script>
+    <script src="{% static 'js/librerias/animaciones_scroll_aos.js' %}"></script>
+    <script src="{% static 'js/librerias/htmx.min.js' %}"></script>
+    <script defer src="{% static 'js/librerias/alpine.min.js' %}"></script>
+    <script>
+      document.body.addEventListener('htmx:configRequest', function (event) {
+        event.detail.headers['X-CSRFToken'] = '{{ csrf_token }}';
+      });
+    </script>
+
+    {% include 'partials/bitacora/bitacora.html' %}
+    
+    <script src="{% static 'js/condy_chat.js' %}?v=2"></script>
+
+    <script>
+      // Inicialización global de tooltips para toda la página
+      document.addEventListener("DOMContentLoaded", function () {
+        var tooltipTriggerList = [].slice.call(
+          document.querySelectorAll('[data-bs-toggle="tooltip"]'),
+        );
+        var tooltipList = tooltipTriggerList.map(function (tooltipTriggerEl) {
+          return new bootstrap.Tooltip(tooltipTriggerEl, {
+            trigger: "hover",
+            delay: { show: 700, hide: 150 }
+          });
+        });
+
+        // Inicialización global de popovers (para descripciones con icono '!')
+        var popoverTriggerList = [].slice.call(
+          document.querySelectorAll('[data-bs-toggle="popover"]')
+        );
+        var popoverList = popoverTriggerList.map(function (popoverTriggerEl) {
+          return new bootstrap.Popover(popoverTriggerEl, {
+            trigger: popoverTriggerEl.getAttribute('data-bs-trigger') || 'focus',
+            boundary: document.body,
+            html: true
+          });
+        });
+
+        AOS.init({
+          duration: 600,
+          once: true,
+          mirror: false,
+          offset: 80,
+        });
+      });
+
+      // Delegación de eventos para inicializar popovers dinámicos al hacer clic
+      document.addEventListener('click', function (e) {
+        if (typeof bootstrap === "undefined") return;
+        var btn = e.target.closest('[data-bs-toggle="popover"]');
+        if (btn) {
+          var instance = bootstrap.Popover.getInstance(btn);
+          if (!instance) {
+            instance = new bootstrap.Popover(btn, {
+              trigger: btn.getAttribute('data-bs-trigger') || 'focus',
+              boundary: document.body,
+              html: true
+            });
+            instance.show();
+          }
+        }
+      });
+    </script>
+  </body>
+</html>

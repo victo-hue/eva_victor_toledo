@@ -1,0 +1,583 @@
+{% load static %}
+<!-- ── Accesibilidad: Interfaz Bootstrap 5 + Motor ranbuch/accessibility (Local) ── -->
+<script src="{% static 'js/librerias/accesibilidad.min.js' %}" defer></script>
+
+<!-- Botón Flotante de Accesibilidad -->
+<button
+  type="button"
+  id="btnAccesibilidadMonagua"
+  class="btn btn-success rounded-circle shadow-lg d-flex align-items-center justify-content-center position-fixed _access"
+  data-bs-toggle="offcanvas"
+  data-bs-target="#offcanvasAccesibilidad"
+  aria-controls="offcanvasAccesibilidad"
+  aria-label="Abrir menú de accesibilidad"
+  title="Opciones de accesibilidad"
+>
+  <i class="bi bi-universal-access fs-4" aria-hidden="true"></i>
+  <span
+    id="badgeAccesibilidadActivos"
+    class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger border border-2 border-white d-none"
+    style="font-size: 0.65rem;"
+  >0</span>
+</button>
+
+<!-- Panel Offcanvas Bootstrap 5 de Accesibilidad -->
+<div
+  class="offcanvas offcanvas-start border-0 shadow-lg _access _access-menu"
+  tabindex="-1"
+  id="offcanvasAccesibilidad"
+  aria-labelledby="offcanvasAccesibilidadLabel"
+  data-bs-backdrop="false"
+  data-bs-scroll="true"
+  style="width: 370px; max-width: 92vw;"
+>
+  <!-- Cabecera -->
+  <div class="offcanvas-header bg-success text-white py-3 px-4">
+    <div class="d-flex align-items-center gap-2">
+      <div class="bg-white bg-opacity-25 rounded-circle d-flex align-items-center justify-content-center" style="width: 38px; height: 38px;">
+        <i class="bi bi-universal-access fs-5 text-white" aria-hidden="true"></i>
+      </div>
+      <div>
+        <h5 class="offcanvas-title fw-bold mb-0 fs-6" id="offcanvasAccesibilidadLabel">Accesibilidad</h5>
+        <small class="text-white-50 d-block" style="font-size: 0.75rem;">Personaliza tu experiencia en Monagua</small>
+      </div>
+    </div>
+    <button
+      type="button"
+      class="btn-close btn-close-white shadow-none"
+      data-bs-dismiss="offcanvas"
+      aria-label="Cerrar menú de accesibilidad"
+    ></button>
+  </div>
+
+  <!-- Cuerpo con tarjetas Bootstrap -->
+  <div class="offcanvas-body bg-light p-3 d-flex flex-column gap-3">
+
+    <!-- 1. Texto y Lectura -->
+    <div class="card border-0 shadow-sm rounded-4">
+      <div class="card-body p-3">
+        <h6 class="text-uppercase text-muted fw-bold mb-3 d-flex align-items-center gap-2" style="font-size: 0.72rem; letter-spacing: 0.05em;">
+          <i class="bi bi-fonts text-success fs-6"></i> Texto y lectura
+        </h6>
+
+        <!-- Tamaño de texto -->
+        <div class="d-flex align-items-center justify-content-between py-2 border-bottom">
+          <div class="d-flex align-items-center gap-2">
+            <i class="bi bi-zoom-in text-success"></i>
+            <span class="small fw-semibold text-dark">Tamaño de texto</span>
+          </div>
+          <div class="d-flex align-items-center gap-1">
+            <button type="button" class="btn btn-sm btn-outline-success rounded-circle p-0 d-flex align-items-center justify-content-center" style="width: 30px; height: 30px;" data-a11y-step="decreaseText" aria-label="Reducir tamaño de texto" title="Reducir texto">
+              <i class="bi bi-dash-lg"></i>
+            </button>
+            <span id="a11yValTextSize" class="badge bg-light text-dark border rounded-pill px-2 py-1" style="min-width: 34px;">0</span>
+            <button type="button" class="btn btn-sm btn-outline-success rounded-circle p-0 d-flex align-items-center justify-content-center" style="width: 30px; height: 30px;" data-a11y-step="increaseText" aria-label="Aumentar tamaño de texto" title="Aumentar texto">
+              <i class="bi bi-plus-lg"></i>
+            </button>
+          </div>
+        </div>
+
+        <!-- Espaciado de texto -->
+        <div class="d-flex align-items-center justify-content-between py-2 border-bottom">
+          <div class="d-flex align-items-center gap-2">
+            <i class="bi bi-distribute-horizontal text-success"></i>
+            <span class="small fw-semibold text-dark">Espaciado</span>
+          </div>
+          <div class="d-flex align-items-center gap-1">
+            <button type="button" class="btn btn-sm btn-outline-success rounded-circle p-0 d-flex align-items-center justify-content-center" style="width: 30px; height: 30px;" data-a11y-step="decreaseTextSpacing" aria-label="Reducir espaciado de texto" title="Reducir espaciado">
+              <i class="bi bi-dash-lg"></i>
+            </button>
+            <span id="a11yValTextSpace" class="badge bg-light text-dark border rounded-pill px-2 py-1" style="min-width: 34px;">0</span>
+            <button type="button" class="btn btn-sm btn-outline-success rounded-circle p-0 d-flex align-items-center justify-content-center" style="width: 30px; height: 30px;" data-a11y-step="increaseTextSpacing" aria-label="Aumentar espaciado de texto" title="Aumentar espaciado">
+              <i class="bi bi-plus-lg"></i>
+            </button>
+          </div>
+        </div>
+
+        <!-- Interlineado -->
+        <div class="d-flex align-items-center justify-content-between pt-2">
+          <div class="d-flex align-items-center gap-2">
+            <i class="bi bi-arrows-expand text-success"></i>
+            <span class="small fw-semibold text-dark">Interlineado</span>
+          </div>
+          <div class="d-flex align-items-center gap-1">
+            <button type="button" class="btn btn-sm btn-outline-success rounded-circle p-0 d-flex align-items-center justify-content-center" style="width: 30px; height: 30px;" data-a11y-step="decreaseLineHeight" aria-label="Reducir interlineado" title="Reducir interlineado">
+              <i class="bi bi-dash-lg"></i>
+            </button>
+            <span id="a11yValLineHeight" class="badge bg-light text-dark border rounded-pill px-2 py-1" style="min-width: 34px;">0</span>
+            <button type="button" class="btn btn-sm btn-outline-success rounded-circle p-0 d-flex align-items-center justify-content-center" style="width: 30px; height: 30px;" data-a11y-step="increaseLineHeight" aria-label="Aumentar interlineado" title="Aumentar interlineado">
+              <i class="bi bi-plus-lg"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 2. Visualización y Contraste -->
+    <div class="card border-0 shadow-sm rounded-4">
+      <div class="card-body p-3">
+        <h6 class="text-uppercase text-muted fw-bold mb-3 d-flex align-items-center gap-2" style="font-size: 0.72rem; letter-spacing: 0.05em;">
+          <i class="bi bi-eye-fill text-success fs-6"></i> Visualización y contraste
+        </h6>
+
+        <div class="row g-2">
+          <div class="col-6">
+            <button type="button" class="btn btn-light border w-100 h-100 rounded-3 p-2.5 d-flex flex-column align-items-center justify-content-center gap-1 a11y-tile" data-a11y-toggle="invertColors" aria-pressed="false">
+              <i class="bi bi-circle-half fs-4 text-success"></i>
+              <span class="small fw-semibold lh-sm">Invertir colores</span>
+            </button>
+          </div>
+          <div class="col-6">
+            <button type="button" class="btn btn-light border w-100 h-100 rounded-3 p-2.5 d-flex flex-column align-items-center justify-content-center gap-1 a11y-tile" data-a11y-toggle="grayHues" aria-pressed="false">
+              <i class="bi bi-droplet-half fs-4 text-success"></i>
+              <span class="small fw-semibold lh-sm">Escala de grises</span>
+            </button>
+          </div>
+          <div class="col-6">
+            <button type="button" class="btn btn-light border w-100 h-100 rounded-3 p-2.5 d-flex flex-column align-items-center justify-content-center gap-1 a11y-tile" data-a11y-toggle="underlineLinks" aria-pressed="false">
+              <i class="bi bi-link-45deg fs-4 text-success"></i>
+              <span class="small fw-semibold lh-sm">Subrayar enlaces</span>
+            </button>
+          </div>
+          <div class="col-6">
+            <button type="button" class="btn btn-light border w-100 h-100 rounded-3 p-2.5 d-flex flex-column align-items-center justify-content-center gap-1 a11y-tile" data-a11y-toggle="bigCursor" aria-pressed="false">
+              <i class="bi bi-cursor-fill fs-4 text-success"></i>
+              <span class="small fw-semibold lh-sm">Cursor grande</span>
+            </button>
+          </div>
+          <div class="col-6">
+            <button type="button" class="btn btn-light border w-100 h-100 rounded-3 p-2.5 d-flex flex-column align-items-center justify-content-center gap-1 a11y-tile" data-a11y-toggle="readingGuide" aria-pressed="false">
+              <i class="bi bi-eyeglasses fs-4 text-success"></i>
+              <span class="small fw-semibold lh-sm">Guía de lectura</span>
+            </button>
+          </div>
+          <div class="col-6">
+            <button type="button" class="btn btn-light border w-100 h-100 rounded-3 p-2.5 d-flex flex-column align-items-center justify-content-center gap-1 a11y-tile" data-a11y-toggle="disableAnimations" aria-pressed="false">
+              <i class="bi bi-pause-circle fs-4 text-success"></i>
+              <span class="small fw-semibold lh-sm">Pausar animaciones</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 3. Asistencia por Voz -->
+    <div class="card border-0 shadow-sm rounded-4">
+      <div class="card-body p-3">
+        <h6 class="text-uppercase text-muted fw-bold mb-3 d-flex align-items-center gap-2" style="font-size: 0.72rem; letter-spacing: 0.05em;">
+          <i class="bi bi-volume-up-fill text-success fs-6"></i> Asistencia por voz
+        </h6>
+
+        <button
+          type="button"
+          class="btn btn-light border w-100 rounded-3 p-3 d-flex align-items-center justify-content-between a11y-tile"
+          data-access-action="textToSpeech"
+          data-a11y-voice="textToSpeech"
+          aria-pressed="false"
+          title="Activa la lectura en voz alta y haz clic en cualquier texto"
+        >
+          <span class="d-flex align-items-center gap-2">
+            <i class="bi bi-volume-up-fill fs-4 text-success"></i>
+            <span class="small fw-semibold">Lectura en voz alta</span>
+          </span>
+          <span class="d-inline-flex gap-1" aria-hidden="true">
+            <span class="a11y-rate-dot screen-reader-wrapper-step-1"></span>
+            <span class="a11y-rate-dot screen-reader-wrapper-step-2"></span>
+            <span class="a11y-rate-dot screen-reader-wrapper-step-3"></span>
+          </span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Pie: Restablecer -->
+    <div class="mt-auto pt-1">
+      <button
+        type="button"
+        id="btnResetAccesibilidad"
+        class="btn btn-outline-danger rounded-pill w-100 py-2 fw-semibold shadow-sm d-flex align-items-center justify-content-center gap-2"
+      >
+        <i class="bi bi-arrow-counterclockwise"></i>
+        <span>Restablecer configuración</span>
+      </button>
+    </div>
+  </div>
+</div>
+
+<style>
+  #offcanvasAccesibilidad {
+    z-index: 1085 !important;
+    box-shadow: 0 0.5rem 2rem rgba(0, 0, 0, 0.25) !important;
+  }
+
+  #btnAccesibilidadMonagua {
+    bottom: 24px;
+    left: 24px;
+    width: 52px;
+    height: 52px;
+    z-index: 1045;
+    background: linear-gradient(135deg, #005215 0%, #157347 100%);
+    border: 1px solid rgba(76, 175, 112, 0.45);
+    transition: transform 0.2s ease, box-shadow 0.2s ease, opacity 0.25s ease, visibility 0.25s ease;
+  }
+
+  #btnAccesibilidadMonagua:hover {
+    transform: scale(1.08);
+  }
+
+  .a11y-tile {
+    transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.15s ease;
+  }
+
+  .a11y-tile:hover {
+    background-color: #e9f5ee;
+    border-color: #198754 !important;
+  }
+
+  .a11y-tile.active,
+  .a11y-tile.a11y-active {
+    background-color: #198754 !important;
+    border-color: #198754 !important;
+    color: #ffffff !important;
+  }
+
+  .a11y-tile.active i,
+  .a11y-tile.a11y-active i {
+    color: #ffffff !important;
+  }
+
+  .a11y-rate-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background-color: rgba(25, 135, 84, 0.25);
+    display: inline-block;
+  }
+
+  .a11y-tile.active .a11y-rate-dot.active {
+    background-color: #ffffff;
+  }
+
+  /* Desplazar el botón flotante en dashboards con barra lateral fija (>=992px) */
+  @media (min-width: 992px) {
+    body:has(#mainSidebar) #btnAccesibilidadMonagua {
+      left: 280px;
+    }
+  }
+
+  /* Arrastre libre solo en móviles (<992px) */
+  @media (max-width: 991.98px) {
+    #btnAccesibilidadMonagua {
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    #btnAccesibilidadMonagua.a11y-dragging {
+      transition: none !important;
+      transform: scale(1.08);
+      opacity: 0.92;
+      cursor: grabbing;
+    }
+  }
+</style>
+
+<script>
+  window.addEventListener("load", function () {
+    if (typeof window.Accessibility === "undefined") return;
+
+    var acc = new window.Accessibility({
+      suppressDomInjection: true,
+      suppressCssInjection: false,
+      session: { persistent: true },
+      modules: {
+        speechToText: false,
+      },
+      language: {
+        textToSpeechLang: "es-CO",
+      },
+      guide: {
+        cBorder: "#157347",
+        cBackground: "rgba(0, 82, 21, 0.14)",
+        height: "14px",
+      },
+      icon: {
+        fontFaceSrc: ["{% static 'css/librerias/iconos_bootstrap.min.css' %}"],
+        useEmojis: false,
+      },
+    });
+
+    var panel = document.getElementById("offcanvasAccesibilidad");
+    var badgeActivos = document.getElementById("badgeAccesibilidadActivos");
+    var elTextSize = document.getElementById("a11yValTextSize");
+    var elTextSpace = document.getElementById("a11yValTextSpace");
+    var elLineHeight = document.getElementById("a11yValLineHeight");
+
+    function formatearNivel(n) {
+      n = Number(n) || 0;
+      return n > 0 ? "+" + n : String(n);
+    }
+
+    function sincronizarUI() {
+      var st = acc.stateValues || {};
+      var ss = acc.sessionState || {};
+      var activos = 0;
+
+      elTextSize.textContent = formatearNivel(ss.textSize);
+      elTextSpace.textContent = formatearNivel(ss.textSpace);
+      elLineHeight.textContent = formatearNivel(ss.lineHeight);
+
+      if (ss.textSize) activos++;
+      if (ss.textSpace) activos++;
+      if (ss.lineHeight) activos++;
+
+      panel.querySelectorAll("[data-a11y-toggle]").forEach(function (btn) {
+        var key = btn.getAttribute("data-a11y-toggle");
+        var isOn = Boolean(st[key]);
+        btn.classList.toggle("a11y-active", isOn);
+        btn.setAttribute("aria-pressed", String(isOn));
+        if (isOn) activos++;
+      });
+
+      panel.querySelectorAll("[data-a11y-voice]").forEach(function (btn) {
+        var key = btn.getAttribute("data-a11y-voice");
+        var isOn = Boolean(st[key]);
+        btn.classList.toggle("a11y-active", isOn);
+        btn.setAttribute("aria-pressed", String(isOn));
+        if (isOn) activos++;
+      });
+
+      if (activos > 0) {
+        badgeActivos.textContent = activos;
+        badgeActivos.classList.remove("d-none");
+      } else {
+        badgeActivos.classList.add("d-none");
+      }
+    }
+
+    // Botones de incremento / decremento
+    panel.querySelectorAll("[data-a11y-step]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        var fn = btn.getAttribute("data-a11y-step");
+        if (acc.menuInterface && typeof acc.menuInterface[fn] === "function") {
+          acc.menuInterface[fn]();
+          sincronizarUI();
+        }
+      });
+    });
+
+    // Botones toggle (contraste, grises, enlaces, cursor, guía, animaciones)
+    panel.querySelectorAll("[data-a11y-toggle]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        var fn = btn.getAttribute("data-a11y-toggle");
+        if (acc.menuInterface && typeof acc.menuInterface[fn] === "function") {
+          acc.menuInterface[fn]();
+          sincronizarUI();
+        }
+      });
+    });
+
+    // Botones de asistencia por voz
+    panel.querySelectorAll("[data-a11y-voice]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        var fn = btn.getAttribute("data-a11y-voice");
+        if (acc.menuInterface && typeof acc.menuInterface[fn] === "function") {
+          acc.menuInterface[fn]();
+          setTimeout(sincronizarUI, 100);
+        }
+      });
+    });
+
+    // Botón restablecer todo
+    document.getElementById("btnResetAccesibilidad").addEventListener("click", function () {
+      if (typeof acc.resetAll === "function") {
+        acc.resetAll();
+        setTimeout(sincronizarUI, 100);
+      }
+      try {
+        localStorage.removeItem("monagua_a11y_btn_pos_mobile");
+      } catch (e) {}
+      var btnA11y = document.getElementById("btnAccesibilidadMonagua");
+      if (btnA11y) {
+        btnA11y.style.left = "";
+        btnA11y.style.top = "";
+        btnA11y.style.right = "";
+        btnA11y.style.bottom = "";
+      }
+    });
+
+    // Cerrar offcanvas al hacer clic fuera del panel o botón
+    document.addEventListener("click", function (event) {
+      if (!panel.classList.contains("show")) return;
+      var btn = document.getElementById("btnAccesibilidadMonagua");
+      if (panel.contains(event.target) || (btn && btn.contains(event.target))) {
+        return;
+      }
+      var bsOffcanvas = bootstrap.Offcanvas.getInstance(panel);
+      if (bsOffcanvas) {
+        bsOffcanvas.hide();
+      }
+    });
+
+    // Evitar que backdrops residuales oscurezcan o bloqueen la pantalla
+    panel.addEventListener("show.bs.offcanvas", function () {
+      document.querySelectorAll(".offcanvas-backdrop").forEach(function (bd) {
+        bd.remove();
+      });
+    });
+
+    // Sincronizar estado inicial (por si había preferencias guardadas en localStorage)
+    setTimeout(sincronizarUI, 250);
+  });
+
+  // ── Arrastre libre del botón de accesibilidad (solo móviles <992px) ──
+  (function () {
+    var btn = document.getElementById("btnAccesibilidadMonagua");
+    if (!btn) return;
+
+    var STORAGE_KEY = "monagua_a11y_btn_pos_mobile";
+    var mqMobile = window.matchMedia("(max-width: 991.98px)");
+    var MARGEN = 8;
+    var UMBRAL_ARRASTRE = 6;
+
+    var arrastrando = false;
+    var seMovio = false;
+    var bloquearSiguienteClick = false;
+    var inicioX = 0;
+    var inicioY = 0;
+    var offsetX = 0;
+    var offsetY = 0;
+    var pointerActivoId = null;
+
+    function limitarDentroViewport(left, top) {
+      var rect = btn.getBoundingClientRect();
+      var ancho = rect.width || 52;
+      var alto = rect.height || 52;
+      var maxLeft = Math.max(MARGEN, window.innerWidth - ancho - MARGEN);
+      var maxTop = Math.max(MARGEN, window.innerHeight - alto - MARGEN);
+      return {
+        left: Math.min(Math.max(MARGEN, left), maxLeft),
+        top: Math.min(Math.max(MARGEN, top), maxTop),
+      };
+    }
+
+    function aplicarPosicion(left, top) {
+      var pos = limitarDentroViewport(left, top);
+      btn.style.left = pos.left + "px";
+      btn.style.top = pos.top + "px";
+      btn.style.right = "auto";
+      btn.style.bottom = "auto";
+      return pos;
+    }
+
+    function limpiarPosicionInline() {
+      btn.style.left = "";
+      btn.style.top = "";
+      btn.style.right = "";
+      btn.style.bottom = "";
+    }
+
+    function restaurarPosicionMovil() {
+      if (!mqMobile.matches) {
+        limpiarPosicionInline();
+        return;
+      }
+      try {
+        var guardado = localStorage.getItem(STORAGE_KEY);
+        if (guardado) {
+          var pos = JSON.parse(guardado);
+          if (typeof pos.left === "number" && typeof pos.top === "number") {
+            aplicarPosicion(pos.left, pos.top);
+          }
+        }
+      } catch (e) {}
+    }
+
+    btn.addEventListener("pointerdown", function (e) {
+      if (!mqMobile.matches) return;
+      if (e.button !== 0 && e.pointerType === "mouse") return;
+
+      var rect = btn.getBoundingClientRect();
+      arrastrando = true;
+      seMovio = false;
+      pointerActivoId = e.pointerId;
+      inicioX = e.clientX;
+      inicioY = e.clientY;
+      offsetX = e.clientX - rect.left;
+      offsetY = e.clientY - rect.top;
+
+      if (btn.setPointerCapture) {
+        try {
+          btn.setPointerCapture(e.pointerId);
+        } catch (err) {}
+      }
+    });
+
+    btn.addEventListener("pointermove", function (e) {
+      if (!arrastrando || !mqMobile.matches || e.pointerId !== pointerActivoId) return;
+
+      var dx = e.clientX - inicioX;
+      var dy = e.clientY - inicioY;
+
+      if (!seMovio && Math.hypot(dx, dy) > UMBRAL_ARRASTRE) {
+        seMovio = true;
+        btn.classList.add("a11y-dragging");
+      }
+
+      if (seMovio) {
+        e.preventDefault();
+        aplicarPosicion(e.clientX - offsetX, e.clientY - offsetY);
+      }
+    });
+
+    function finalizarArrastre(e) {
+      if (!arrastrando || (pointerActivoId !== null && e.pointerId !== pointerActivoId)) return;
+
+      if (btn.releasePointerCapture && pointerActivoId !== null) {
+        try {
+          btn.releasePointerCapture(pointerActivoId);
+        } catch (err) {}
+      }
+
+      btn.classList.remove("a11y-dragging");
+
+      if (seMovio) {
+        bloquearSiguienteClick = true;
+        var rect = btn.getBoundingClientRect();
+        var posFinal = aplicarPosicion(rect.left, rect.top);
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(posFinal));
+        } catch (err) {}
+        setTimeout(function () {
+          bloquearSiguienteClick = false;
+        }, 120);
+      }
+
+      arrastrando = false;
+      seMovio = false;
+      pointerActivoId = null;
+    }
+
+    btn.addEventListener("pointerup", finalizarArrastre);
+    btn.addEventListener("pointercancel", finalizarArrastre);
+
+    // Evitar que soltar tras arrastrar abra el offcanvas de accesibilidad
+    btn.addEventListener(
+      "click",
+      function (e) {
+        if (bloquearSiguienteClick) {
+          e.preventDefault();
+          e.stopImmediatePropagation();
+          bloquearSiguienteClick = false;
+        }
+      },
+      true
+    );
+
+    window.addEventListener("resize", restaurarPosicionMovil);
+    if (mqMobile.addEventListener) {
+      mqMobile.addEventListener("change", restaurarPosicionMovil);
+    }
+
+    restaurarPosicionMovil();
+  })();
+</script>

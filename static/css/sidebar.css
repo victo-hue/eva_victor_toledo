@@ -1,0 +1,145 @@
+/* ══════════════════════════════════════════════════════════════
+   ESTRUCTURA DE SIDEBAR (BOOTSTRAP INTEGRATION)
+   Gestiona las dimensiones del layout responsivo (Wide / Slim)
+   mientras que el diseño visual utiliza clases utilitarias de Bootstrap.
+   ══════════════════════════════════════════════════════════════ */
+
+#mainSidebar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  bottom: 0;
+  height: 100vh;
+  z-index: 1045;
+  width: 260px;
+  transition: width 0.24s ease, transform 0.24s ease;
+  overflow: hidden;
+}
+
+/* ── Escritorio (≥992px): Barra lateral fija ─────────────────── */
+@media (min-width: 992px) {
+  #mainSidebar {
+    transform: translateX(0) !important;
+  }
+
+  #mainContent {
+    margin-left: 260px;
+    transition: margin-left 0.24s ease;
+  }
+
+  /* Estado slim: carril de iconos de 64px cuando no está desplegado */
+  body.sidebar-slim-active #mainSidebar {
+    width: 64px !important;
+  }
+  body.sidebar-slim-active #mainContent {
+    margin-left: 64px !important;
+  }
+
+  /* Conmutación entre vista expandida y carril de iconos */
+  body.sidebar-slim-active .sidebar-wide-view {
+    display: none !important;
+  }
+  body.sidebar-slim-active .sidebar-slim-view {
+    display: flex !important;
+  }
+
+  body:not(.sidebar-slim-active) .sidebar-wide-view {
+    display: flex !important;
+  }
+  body:not(.sidebar-slim-active) .sidebar-slim-view {
+    display: none !important;
+  }
+
+  #sidebar-toggle,
+  #sidebar-overlay {
+    display: none !important;
+  }
+}
+
+/* ── Móvil (<992px): Despliegue con botón y overlay ─────────── */
+@media (max-width: 991.98px) {
+  #mainSidebar {
+    width: 260px !important;
+    transform: translateX(-100%);
+    z-index: 1080 !important;
+  }
+
+  .sidebar-wide-view {
+    display: flex !important;
+  }
+  .sidebar-slim-view {
+    display: none !important;
+  }
+
+  #mainContent {
+    margin-left: 0 !important;
+    padding-top: 4.5rem !important;
+  }
+
+  #sidebar-toggle {
+    z-index: 1085 !important;
+    background: transparent !important;
+    border: 1.5px solid #000 !important;
+    color: #000 !important;
+  }
+
+  #sidebar-toggle i {
+    color: #000 !important;
+  }
+
+  body.sidebar-open #sidebar-toggle,
+  body.sidebar-open #sidebar-toggle:hover,
+  body.sidebar-open #sidebar-toggle:focus,
+  body.sidebar-open #sidebar-toggle:active {
+    background: transparent !important;
+    border: 1.5px solid #fff !important;
+    color: #fff !important;
+  }
+
+  body.sidebar-open #sidebar-toggle i {
+    color: #fff !important;
+  }
+
+  #sidebar-overlay {
+    z-index: 1075 !important;
+  }
+
+  body.sidebar-open #mainSidebar {
+    transform: translateX(0) !important;
+  }
+
+  body.sidebar-open #sidebar-overlay {
+    display: block !important;
+    background: rgba(0, 0, 0, 0.65);
+    backdrop-filter: blur(2px);
+  }
+}
+
+body.sidebar-open #btnAccesibilidadMonagua,
+body.sidebar-open .condy-chat-widget {
+  z-index: 1020 !important;
+  opacity: 0 !important;
+  visibility: hidden !important;
+  pointer-events: none !important;
+}
+
+/* ── Scrollbar minimalista ──────────────────────────────────── */
+#mainSidebar nav::-webkit-scrollbar {
+  width: 5px;
+}
+#mainSidebar nav::-webkit-scrollbar-track {
+  background: transparent;
+}
+#mainSidebar nav::-webkit-scrollbar-thumb {
+  background-color: rgba(255, 255, 255, 0.2);
+  border-radius: 10px;
+}
+#mainSidebar nav::-webkit-scrollbar-thumb:hover {
+  background-color: rgba(255, 255, 255, 0.35);
+}
+
+/* ── Interacción de hover reutilizable ───────────────────────── */
+.text-white-hover:hover {
+  color: #fff !important;
+  background-color: rgba(255, 255, 255, 0.08) !important;
+}

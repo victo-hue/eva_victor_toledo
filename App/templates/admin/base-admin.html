@@ -1,0 +1,197 @@
+{% load static %}
+<!doctype html>
+<html
+  lang="es"
+>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{% block title %}Panel Admin | Monagua{% endblock %}</title>
+    <link
+      rel="icon"
+      type="image/x-icon"
+      href="{% static 'img/monagua_log.ico' %}"
+    />
+    <link
+      rel="shortcut icon"
+      type="image/x-icon"
+      href="{% static 'img/monagua_log.ico' %}"
+    />
+    <link
+      rel="icon"
+      type="image/webp"
+      href="{% static 'img/monagua_log.webp' %}"
+    />
+    <link rel="apple-touch-icon" href="{% static 'img/logo_monagua.webp' %}" />
+    <link
+      href="{% static 'css/bootstrap.min.css' %}"
+      rel="stylesheet"
+    />
+    <link
+      rel="stylesheet"
+      href="{% static 'css/librerias/iconos_bootstrap.min.css' %}"
+    />
+    <link
+      rel="stylesheet"
+      href="{% static 'css/librerias/fuente_poppins.css' %}"
+    />
+    <link rel="stylesheet" href="{% static 'css/styles.css' %}?v=2.8" />
+    <link rel="stylesheet" href="{% static 'css/sidebar.css' %}?v=2.2" />
+    <script src="{% static 'js/librerias/htmx.min.js' %}"></script>
+    <style>
+      .btn-admin-primary {
+        background-color: #198754 !important;
+        border-color: #198754 !important;
+        color: #ffffff !important;
+        box-shadow: 0 0.7rem 1.3rem rgba(25, 135, 84, 0.18) !important;
+      }
+
+      .btn-admin-primary:hover,
+      .btn-admin-primary:focus,
+      .btn-admin-primary:active,
+      .btn-admin-primary.show {
+        background-color: #157347 !important;
+        border-color: #146c43 !important;
+        color: #ffffff !important;
+      }
+
+      /* ==========================================================================
+         REGLAS GLOBALES DE CONTRASTE: TEXTO BLANCO EN BLOQUES Y CAMPOS VERDES
+         ========================================================================== */
+      .bg-success:not(.bg-opacity-10):not(.bg-opacity-25),
+      .badge.bg-success,
+      .badge.bg-success-subtle,
+      .btn-success,
+      .alert.bg-success,
+      .card.bg-success,
+      .admin-data-table .badge.bg-success,
+      .admin-data-table .badge[style*="#198754"],
+      .badge-estado-activa,
+      .badge-estado-activo {
+        background-color: #198754 !important;
+        color: #ffffff !important;
+        border-color: #198754 !important;
+      }
+
+      .bg-success:not(.bg-opacity-10):not(.bg-opacity-25) *,
+      .badge.bg-success *,
+      .badge.bg-success-subtle *,
+      .btn-success *,
+      .alert.bg-success *,
+      .card.bg-success *,
+      .admin-data-table .badge.bg-success *,
+      .admin-data-table .badge[style*="#198754"] *,
+      .badge-estado-activa *,
+      .badge-estado-activo * {
+        color: #ffffff !important;
+      }
+
+      /* Tarjetas selectoras de estado (ej: Opción Aprobar activa) */
+      .btn-check:checked + .btn-outline-success {
+        background-color: #198754 !important;
+        border-color: #198754 !important;
+        color: #ffffff !important;
+      }
+
+      .btn-check:checked + .btn-outline-success * {
+        color: #ffffff !important;
+      }
+
+      .btn-check:checked + .btn-outline-success .text-muted,
+      .btn-check:checked + .btn-outline-success small {
+        color: rgba(255, 255, 255, 0.9) !important;
+      }
+
+      .btn-outline-success:hover,
+      .btn-outline-success:active {
+        color: #ffffff !important;
+      }
+      .btn-outline-success:hover *,
+      .btn-outline-success:active * {
+        color: #ffffff !important;
+      }
+
+      /* Campos de formulario: siempre texto oscuro sobre fondo claro
+         (evita heredar el blanco de las reglas con "*" anteriores) */
+      body .form-control:not(.form-control-plaintext):not(.text-white),
+      body .form-select:not(.form-control-plaintext):not(.text-white),
+      body textarea:not(.form-control-plaintext):not(.text-white),
+      body select:not(.form-control-plaintext):not(.text-white) {
+        color: #212529 !important;
+        -webkit-text-fill-color: #212529 !important;
+      }
+      body .form-control:not(.text-white)::placeholder,
+      body textarea:not(.text-white)::placeholder {
+        color: #6c757d !important;
+        -webkit-text-fill-color: #6c757d !important;
+        opacity: 1;
+      }
+      body .form-select option,
+      body select option {
+        color: #212529 !important;
+        background-color: #ffffff !important;
+      }
+    </style>
+
+    {% block extra_head %}{% endblock %}
+  </head>
+
+  <body class="u-style-0e1c2a89 bg-body" hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}'>
+    <a
+      href="#mainContent"
+      class="visually-hidden-focusable p-3 bg-primary text-white position-absolute z-3"
+      >Saltar al contenido principal</a
+    >
+    <!-- ── Menú de hamburguesa (solo móvil) ── -->
+    <button
+      id="sidebar-toggle"
+      class="btn position-fixed d-lg-none shadow-sm"
+      style="
+        top: 15px;
+        left: 15px;
+        z-index: 1085;
+        background: transparent;
+        border: 1.5px solid #000;
+        color: #000;
+      "
+      aria-label="Menú de hamburguesa"
+      aria-expanded="false"
+      aria-controls="mainSidebar"
+    >
+      <i class="bi bi-list fs-5"></i>
+    </button>
+
+    <div
+      id="sidebar-overlay"
+      class="position-fixed top-0 start-0 w-100 h-100 d-none"
+      style="z-index: 1075"
+    ></div>
+
+    {% include 'partials/aside-admin.html' %}
+    {% include 'partials/accesibilidad.html' %}
+    {% include 'partials/notificacion/notificaciones.html' %}
+    {% include 'partials/modal_confirmacion.html' %}
+
+    <main id="mainContent" class="p-4 position-relative">
+      {% block content %}{% endblock %}
+    </main>
+
+    <script src="{% static 'js/librerias/jquery.min.js' %}"></script>
+    <script src="{% static 'js/librerias/tablas_dinamicas.min.js' %}"></script>
+    <script src="{% static 'js/librerias/tablas_dinamicas_bootstrap5.min.js' %}"></script>
+
+    <script src="{% static 'js/librerias/tablas_botones.min.js' %}"></script>
+    <script src="{% static 'js/librerias/tablas_botones_bootstrap5.min.js' %}"></script>
+    <script src="{% static 'js/librerias/exportar_excel_jszip.min.js' %}"></script>
+    <script src="{% static 'js/librerias/exportar_pdfmake.min.js' %}"></script>
+    <script src="{% static 'js/librerias/exportar_pdf_fuentes.js' %}"></script>
+    <script src="{% static 'js/librerias/tablas_botones_html5.min.js' %}"></script>
+    <script src="{% static 'js/librerias/tablas_botones_imprimir.min.js' %}"></script>
+    <script src="{% static 'js/tconf/exportaciones-monagua.js' %}"></script>
+
+    <script src="{% static 'js/librerias/bootstrap.paquete.min.js' %}"></script>
+    <script src="{% static 'js/base_admin.js' %}"></script>
+    {% block scripts %}{% endblock %}
+    {% include 'partials/bitacora/bitacora.html' %}
+  </body>
+</html>

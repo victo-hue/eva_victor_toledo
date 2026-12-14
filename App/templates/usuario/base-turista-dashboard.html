@@ -1,0 +1,164 @@
+<!-- ── base-turista (dashboard layout) ── -->
+{% load static %}
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{% block title %}Panel de Control | Monagua{% endblock %}</title>
+    <link rel="icon" type="image/x-icon" href="{% static 'img/monagua_log.ico' %}" />
+    <link rel="shortcut icon" type="image/x-icon" href="{% static 'img/monagua_log.ico' %}" />
+    <link rel="icon" type="image/webp" href="{% static 'img/monagua_log.webp' %}" />
+    <link rel="apple-touch-icon" href="{% static 'img/logo_monagua.webp' %}" />
+    <link href="{% static 'css/bootstrap.min.css' %}" rel="stylesheet" />
+    <link
+      rel="stylesheet"
+      href="{% static 'css/librerias/iconos_bootstrap.min.css' %}"
+    />
+    <link
+      rel="stylesheet"
+      href="{% static 'css/librerias/fuente_poppins.css' %}"
+    />
+
+    <link rel="stylesheet" href="{% static 'css/styles.css' %}?v=2.8" />
+    <link rel="stylesheet" href="{% static 'css/sidebar.css' %}?v=2.2" />
+    <style>
+      /* Estados de Alta Visibilidad: Activa / Activo / Confirmada (#198754) */
+      .badge.bg-success:not(.bg-opacity-10):not(.bg-opacity-25),
+      .badge[style*="#198754"],
+      .badge-estado-activa,
+      .badge-estado-activo {
+        background-color: #198754 !important;
+        color: #ffffff !important;
+        border-color: #198754 !important;
+      }
+      .badge.bg-success:not(.bg-opacity-10):not(.bg-opacity-25) *,
+      .badge[style*="#198754"] *,
+      .badge-estado-activa *,
+      .badge-estado-activo * {
+        color: #ffffff !important;
+      }
+    </style>
+    <script src="{% static 'js/htmx.min.js' %}"></script>
+    {% block extra_head %}{% endblock %}
+  </head>
+  <body class=" bg-body" hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}'>
+    <a href="#mainContent" class="visually-hidden-focusable p-3 bg-primary text-white position-absolute z-3">Saltar al contenido principal</a>
+    <!-- ── Menú de hamburguesa (solo móvil) ── -->
+    <button
+      id="sidebar-toggle"
+      class="btn position-fixed d-lg-none shadow-sm"
+      style="top: 15px; left: 15px; z-index: 1085; background: transparent; border: 1.5px solid #000; color: #000;"
+      aria-label="Abrir o contraer barra lateral del panel de control"
+      title="Alternar barra lateral del panel de control"
+      aria-expanded="false"
+      aria-controls="mainSidebar"
+    >
+      <i class="bi bi-list fs-5"></i>
+    </button>
+
+    <!-- ── Overlay móvil ── -->
+    <div
+      id="sidebar-overlay"
+      class="position-fixed top-0 start-0 w-100 h-100 d-none"
+      style="z-index: 1075;"
+    ></div>
+
+    <!-- ══════════════ SIDEBAR ══════════════ -->
+    {% if user.is_authenticated and user.es_admin %}
+      {% include 'partials/aside-admin.html' %}
+    {% elif user.is_authenticated and user.es_guia %}
+      {% include 'partials/aside-guia.html' %}
+    {% else %}
+      {% include 'partials/aside-turista.html' %}
+    {% endif %}
+    {% include 'partials/accesibilidad.html' %}
+    {% if user.is_authenticated %}
+      {% include 'partials/notificacion/notificaciones.html' %}
+    {% endif %}
+
+    <!-- ══════════════ CONTENIDO PRINCIPAL ══════════════ -->
+    <main id="mainContent" class="p-4 pt-3 pt-lg-2">{% block content %}{% endblock %}</main>
+
+    <!-- Scripts -->
+    <script src="{% static 'js/librerias/bootstrap.paquete.min.js' %}"></script>
+    <script>
+      (function () {
+        const btn = document.getElementById("sidebar-toggle");
+        const sb = document.getElementById("mainSidebar");
+        const ov = document.getElementById("sidebar-overlay");
+        const content = document.getElementById("mainContent");
+
+        const ICON_OPEN = '<i class="bi bi-list fs-5"></i>';
+        const ICON_CLOSE = '<i class="bi bi-x-lg fs-5"></i>';
+
+        function toggleSidebar(forceClose = false) {
+          const isOpen = document.body.classList.contains("sidebar-open");
+          if (isOpen || forceClose) {
+            document.body.classList.remove("sidebar-open");
+            btn.innerHTML = ICON_OPEN;
+            btn.setAttribute("aria-expanded", "false");
+          } else {
+            document.body.classList.add("sidebar-open");
+            btn.innerHTML = ICON_CLOSE;
+            btn.setAttribute("aria-expanded", "true");
+          }
+        }
+
+        if (btn) {
+          btn.addEventListener("click", () => toggleSidebar());
+        }
+        if (ov) {
+          ov.addEventListener("click", () => toggleSidebar(true));
+        }
+
+        // Cerrar al hacer clic en un link en móvil
+        if (sb) {
+          sb.querySelectorAll("a").forEach((link) =>
+            link.addEventListener("click", () => {
+              if (window.innerWidth < 992) toggleSidebar(true);
+            }),
+          );
+        }
+      })();
+    </script>
+    {% block extra_js %}{% endblock %}
+    {% include 'partials/bitacora/bitacora.html' %}
+
+    <script>
+      (function () {
+        function initTooltips() {
+          if (typeof bootstrap === "undefined") return;
+          var tooltipTriggerList = [].slice.call(
+            document.querySelectorAll('[data-bs-toggle="tooltip"]')
+          );
+          tooltipTriggerList.forEach(function (el) {
+            try {
+              if (!bootstrap.Tooltip.getInstance(el)) {
+                new bootstrap.Tooltip(el, {
+                  boundary: document.body,
+                  trigger: "hover",
+                });
+              }
+            } catch (e) {}
+          });
+        }
+
+        if (document.readyState === "loading") {
+          document.addEventListener("DOMContentLoaded", initTooltips);
+        } else {
+          initTooltips();
+        }
+
+        // Limpieza de modales y backdrops residuales tras swaps de HTMX
+        document.addEventListener('htmx:afterSwap', function(evt) {
+          document.querySelectorAll('.modal-backdrop').forEach(function(el) { el.remove(); });
+          document.body.classList.remove('modal-open');
+          document.body.style.removeProperty('padding-right');
+          document.body.style.removeProperty('overflow');
+        });
+      })();
+    </script>
+    {% include 'partials/modal_confirmacion.html' %}
+  </body>
+</html>

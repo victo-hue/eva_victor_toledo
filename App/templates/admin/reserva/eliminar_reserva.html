@@ -1,0 +1,44 @@
+{% extends 'admin/base-admin.html' %}
+
+{% block content %}
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+            <div class="card border-danger shadow">
+                <div class="card-header bg-danger text-white text-center">
+                    <h4><i class="bi bi-exclamation-triangle"></i> Confirmar Eliminación</h4>
+                </div>
+                <div class="card-body text-center p-4">
+                    <p class="fs-5">Estás a punto de eliminar una reserva del cliente:</p>
+                    <h3 class="text-secondary mb-2">"{{ reserva.nombre_cliente }}"</h3>
+                    {% if not reserva.usuario %}
+                        <div class="mb-4">
+                            <span class="badge bg-warning bg-opacity-15 text-dark border border-warning border-opacity-50 rounded-pill px-3 py-1 small fw-semibold">
+                                <i class="bi bi-person-x-fill text-warning me-1"></i>Cliente Presencial (Sin cuenta registrada)
+                            </span>
+                        </div>
+                    {% else %}
+                        <div class="mb-4"></div>
+                    {% endif %}
+                    
+                    <div class="alert alert-warning">
+                        <small>Esta acción no se puede deshacer.</small>
+                    </div>
+
+                    <form method="POST">
+                        {% csrf_token %}
+                        <div class="d-grid gap-2 d-md-block">
+                            <button type="submit" class="btn btn-danger px-4" title="Confirmar eliminación permanente de la reserva">
+                                <i class="bi bi-trash"></i> Sí, eliminar permanentemente
+                            </button>
+                            <a href="{% url 'gestion_reservas' %}" class="btn btn-secondary px-4" title="Cancelar y volver a la gestión de reservas">
+                                Cancelar
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

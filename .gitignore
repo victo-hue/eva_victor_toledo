@@ -1,0 +1,42 @@
+# Python & Byte-compiled
+__pycache__/
+**/__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+
+# Django
+*.log
+local_settings.py
+db.sqlite3
+db.sqlite3-journal
+db.sqlite3*.bak
+db.sqlite3.pre_restore_*.bak
+*.sqlite3
+media/
+staticfiles/
+
+# Bases de datos temporales y respaldos sueltos
+tmp*.sqlite3
+*.bak
+
+# Entornos virtuales
+.env
+.venv/
+env/
+venv/
+ENV/
+env.bak/
+venv.bak/
+
+# Editores de código y SO
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+__pycache__/
+*.pyc
+*.pyo
+*.pyd

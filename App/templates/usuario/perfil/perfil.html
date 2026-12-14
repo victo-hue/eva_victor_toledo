@@ -1,0 +1,927 @@
+{% extends "usuario/base-turista-dashboard.html" %}
+{% load static %}
+{% block title %}Perfil de {{ user.first_name|default:user.username }} | Monagua{% endblock %}
+{% block content %}
+<div class="container-fluid px-0 px-md-3 py-2">
+
+  <div
+    class="card border-0 shadow-sm rounded-4 bg-white overflow-hidden mb-4"
+    data-aos="fade-down"
+  >
+    <!-- Foto de Portada -->
+    <div class="position-relative bg-dark" style="height: 220px">
+      <img
+        src="{% static 'img/Fondo.webp' %}"
+        class="w-100 h-100 object-fit-cover opacity-75"
+        alt="Portada de Perfil"
+      />
+      <div
+        class="position-absolute bottom-0 start-0 w-100 h-50"
+        style="
+          background: linear-gradient(
+            180deg,
+            rgba(0, 0, 0, 0) 0%,
+            rgba(0, 0, 0, 0.6) 100%
+          );
+        "
+      ></div>
+    </div>
+
+    <!-- Barra de Perfil (Avatar + Nombres + Acciones) -->
+    <div class="card-body px-4 pb-4 pt-0">
+      <div
+        class="d-flex flex-column flex-md-row align-items-center align-items-md-end justify-content-between gap-3"
+      >
+        <!-- Avatar y Nombres -->
+        <div
+          class="d-flex flex-column flex-md-row align-items-center align-items-md-end gap-3 text-center text-md-start"
+        >
+          <div
+            class="position-relative flex-shrink-0"
+            style="
+              margin-top: -70px;
+              z-index: 2;
+              width: 140px;
+              height: 140px;
+              min-width: 140px;
+              min-height: 140px;
+            "
+          >
+            <img
+              src="{% if user.imagen_perfil %}{{ user.imagen_perfil.url }}{% else %}{% static 'img/avatar_pred.webp' %}{% endif %}"
+              alt="{{ user.username }}"
+              id="avatar-preview-img"
+              class="rounded-circle shadow border border-4 border-white bg-white w-100 h-100 object-fit-cover"
+              style="aspect-ratio: 1 / 1"
+            />
+            <label
+              for="id_imagen_perfil"
+              id="label_cambiar_avatar"
+              class="position-absolute bottom-0 end-0 p-2 bg-light border border-2 border-white rounded-circle shadow-sm"
+              title="Cambiar foto de perfil"
+              style="cursor: pointer; transition: all 0.2s ease;"
+              onmouseover="this.classList.add('bg-white', 'shadow')"
+              onmouseout="this.classList.remove('bg-white', 'shadow')"
+            >
+              <i class="bi bi-camera-fill text-dark fs-6"></i>
+            </label>
+            <input
+              type="file"
+              name="imagen_perfil"
+              id="id_imagen_perfil"
+              class="d-none"
+              accept="image/png, image/jpeg, image/webp"
+              form="form_perfil_principal"
+              onchange="previewAvatar(this)"
+            />
+          </div>
+
+          <div class="pt-2 pt-md-3">
+            <div
+              class="d-flex flex-wrap align-items-center justify-content-center justify-content-md-start gap-2 mb-1"
+            >
+              <h2 class="fw-bold text-dark mb-0">
+                {{ user.first_name|default:user.username }} {{ user.last_name }}
+              </h2>
+              {% if user.es_admin %}
+              <span
+                class="badge bg-dark text-white rounded-pill px-3 py-1.5 fw-bold small"
+              >
+                <i class="bi bi-shield-lock-fill text-warning me-1"></i>
+                Administrador
+              </span>
+              {% elif user.es_guia %}
+              <span
+                class="badge bg-primary text-white rounded-pill px-3 py-1.5 fw-bold small"
+              >
+                <i class="bi bi-person-badge-fill me-1"></i> Guía Oficial
+              </span>
+              {% else %}
+              <span
+                class="badge bg-success bg-opacity-10 text-success border border-success border-opacity-25 rounded-pill px-3 py-1.5 fw-bold small"
+              >
+                <i class="bi bi-compass-fill text-success me-1"></i> Viajero
+                Monagua
+              </span>
+              {% endif %}
+            </div>
+            <p class="text-muted small mb-0">
+              @{{ user.username }} &bull; {{ user.email }}
+            </p>
+          </div>
+        </div>
+
+        <!-- Botones de Acción de Cabecera -->
+        <div class="d-flex align-items-center gap-2 mb-md-2">
+          {% if user.es_turista %}
+          <a
+            href="{% url 'dashboard_turista' %}"
+            class="btn btn-light border rounded-3 px-3 py-2 fw-semibold d-inline-flex align-items-center gap-1 shadow-sm"
+            title="Ir a mi Panel de Control de viajero"
+            aria-label="Ir a mi Panel de Control de viajero"
+          >
+            <i class="bi bi-grid-1x2-fill text-success"></i>
+            <span class="d-none d-sm-inline">Panel de Control</span>
+          </a>
+          {% elif user.es_admin %}
+          <a
+            href="{% url 'dashboard_admin' %}"
+            class="btn btn-light border rounded-3 px-3 py-2 fw-semibold d-inline-flex align-items-center gap-1 shadow-sm"
+            title="Ir al Panel de Control de administración"
+            aria-label="Ir al Panel de Control de administración"
+          >
+            <i class="bi bi-speedometer2 text-dark"></i>
+            <span class="d-none d-sm-inline">Panel de Control</span>
+          </a>
+          {% endif %}
+        </div>
+      </div>
+      <!-- Barra de Pestañas estilo Facebook -->
+      <hr class="my-3 opacity-25" />
+      <ul class="nav nav-pills gap-2 small fw-semibold">
+        <li class="nav-item">
+          <a
+            class="nav-link active rounded-pill px-4 py-2 bg-success text-white"
+            href="#seccion-info"
+            title="Ver sección de información general"
+          >
+            <i class="bi bi-person-lines-fill me-1"></i> Información General
+          </a>
+        </li>
+        {% if user.es_turista %}
+        <li class="nav-item">
+          <a
+            class="nav-link rounded-pill px-4 py-2 text-dark bg-light"
+            href="{% url 'mis_reservas_usuario' %}"
+            title="Consultar mis reservas y viajes"
+          >
+            <i class="bi bi-calendar2-check me-1 text-success"></i> Mis Viajes
+          </a>
+        </li>
+        <li class="nav-item">
+          <a
+            class="nav-link rounded-pill px-4 py-2 text-dark bg-light"
+            href="{% url 'mis_comprobantes' %}"
+            title="Consultar mis comprobantes y pagos"
+          >
+            <i class="bi bi-wallet2 me-1 text-success"></i> Pagos
+          </a>
+        </li>
+        {% elif user.es_admin %}
+        <li class="nav-item">
+          <a
+            class="nav-link rounded-pill px-4 py-2 text-dark bg-light"
+            href="{% url 'gestion_usuarios' %}"
+            title="Ir a gestión de usuarios del sistema"
+          >
+            <i class="bi bi-people me-1 text-dark"></i> Usuarios
+          </a>
+        </li>
+        <li class="nav-item">
+          <a
+            class="nav-link rounded-pill px-4 py-2 text-dark bg-light"
+            href="{% url 'gestion_reservas' %}"
+            title="Ir a gestión de reservas del sistema"
+          >
+            <i class="bi bi-calendar-check me-1 text-dark"></i> Reservas
+          </a>
+        </li>
+        {% endif %}
+      </ul>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════════════════════════ -->
+  <!-- 2. CUERPO EN 2 COLUMNAS ESTILO FACEBOOK (Detalles + Formulario) -->
+  <!-- ══════════════════════════════════════════════════════════════ -->
+  <div class="row g-4" id="seccion-info">
+    <!-- Columna Izquierda: Tarjeta "Detalles / Presentación" -->
+    <div class="col-lg-5" data-aos="fade-right">
+      <!-- Card Detalles -->
+      <div class="card border-0 shadow-sm rounded-4 bg-white p-4 mb-4">
+        <h5 class="fw-bold text-dark mb-3">Detalles</h5>
+
+        {% if user.es_turista and stats_turista %}
+        <!-- Resumen de Viajes y Reservas (Estilo moderno de plataformas de reserva) -->
+        <div class="row g-2 mb-3 pb-3 border-bottom text-center">
+          <div class="col-4">
+            <div class="p-2 bg-light rounded-3 border">
+              <span class="d-block fw-bold fs-5 text-dark">{{ stats_turista.total_reservas|default:0 }}</span>
+              <small class="text-muted" style="font-size: 0.75rem;">Reservas</small>
+            </div>
+          </div>
+          <div class="col-4">
+            <div class="p-2 bg-light rounded-3 border">
+              <span class="d-block fw-bold fs-5 text-success">{{ stats_turista.reservas_confirmadas|default:0 }}</span>
+              <small class="text-muted" style="font-size: 0.75rem;">Confirmadas</small>
+            </div>
+          </div>
+          <div class="col-4">
+            <div class="p-2 bg-light rounded-3 border">
+              <span class="d-block fw-bold fs-5 text-warning">{{ stats_turista.reservas_pendientes|default:0 }}</span>
+              <small class="text-muted" style="font-size: 0.75rem;">Pendientes</small>
+            </div>
+          </div>
+        </div>
+        {% elif user.es_admin and stats_admin %}
+        <!-- Resumen de Métricas de Administración -->
+        <div class="row g-2 mb-3 pb-3 border-bottom text-center">
+          <div class="col-6">
+            <div class="p-2 bg-light rounded-3 border">
+              <span class="d-block fw-bold fs-5 text-success">{{ stats_admin.total_reservas|default:0 }}</span>
+              <small class="text-muted" style="font-size: 0.75rem;">Total Reservas</small>
+            </div>
+          </div>
+          <div class="col-6">
+            <div class="p-2 bg-light rounded-3 border">
+              <span class="d-block fw-bold fs-5 text-warning">{{ stats_admin.reservas_pendientes|default:0 }}</span>
+              <small class="text-muted" style="font-size: 0.75rem;">Por Gestionar</small>
+            </div>
+          </div>
+          <div class="col-6">
+            <div class="p-2 bg-light rounded-3 border">
+              <span class="d-block fw-bold fs-5 text-primary">{{ stats_admin.total_paquetes|default:0 }}</span>
+              <small class="text-muted" style="font-size: 0.75rem;">Tours Activos</small>
+            </div>
+          </div>
+          <div class="col-6">
+            <div class="p-2 bg-light rounded-3 border">
+              <span class="d-block fw-bold fs-5 text-danger">{{ stats_admin.total_pqrs_pendientes|default:0 }}</span>
+              <small class="text-muted" style="font-size: 0.75rem;">PQRS Pendientes</small>
+            </div>
+          </div>
+        </div>
+        {% endif %}
+
+        <div class="d-flex flex-column gap-3 text-secondary small">
+          <div class="d-flex align-items-center gap-3">
+            <i class="bi bi-briefcase-fill text-muted fs-5"></i>
+            <div>
+              Rol: {% if user.es_admin %}
+              <strong class="text-dark">Administrador General</strong>
+              {% elif user.es_guia %}
+              <strong class="text-primary">Guía Turístico Oficial</strong>
+              {% else %}
+              <strong class="text-success">Viajero de Monagua</strong>
+              {% endif %}
+            </div>
+          </div>
+
+          <div class="d-flex align-items-center gap-3">
+            <i class="bi bi-house-door-fill text-muted fs-5"></i>
+            <div>
+              Vive en
+              <strong class="text-dark"
+                >{{ user.residencia|default:"Mongua, Boyacá" }}</strong
+              >
+            </div>
+          </div>
+
+          <div class="d-flex align-items-center gap-3">
+            <i class="bi bi-envelope-fill text-muted fs-5"></i>
+            <div>
+              Correo: <strong class="text-dark">{{ user.email }}</strong>
+            </div>
+          </div>
+
+          <div class="d-flex align-items-center gap-3">
+            <i class="bi bi-telephone-fill text-muted fs-5"></i>
+            <div>
+              Teléfono:
+              <strong class="text-dark"
+                >{{ user.telefono|default:"No registrado" }}</strong
+              >
+            </div>
+          </div>
+
+          <div class="d-flex align-items-center gap-3">
+            <i class="bi bi-card-heading text-muted fs-5"></i>
+            <div>
+              Documento:
+              <strong class="text-dark">{{ user.get_tipo_documento_display|default:user.tipo_documento}} {{ user.numero_documento }}</strong
+              >
+            </div>
+          </div>
+
+          <div class="d-flex align-items-center gap-3">
+            <i class="bi bi-clock-history text-muted fs-5"></i>
+            <div>
+              Se unió en
+              <strong class="text-dark"
+                >{{ user.date_joined|date:"F \d\e Y" }}</strong
+              >
+            </div>
+          </div>
+
+          {% if user.es_guia %}
+          <div class="d-flex align-items-center gap-3">
+            <i class="bi bi-patch-check-fill text-primary fs-5"></i>
+            <div>
+              Licencia:
+              <strong class="text-dark">{{ user.numero_tarjeta_profesional|default:"En trámite" }}</strong>
+            </div>
+          </div>
+          {% endif %}
+        </div>
+      </div>
+
+      <!-- Card Accesos Rápidos -->
+      <div class="card border-0 shadow-sm rounded-4 bg-white p-4">
+        <h6 class="fw-bold text-dark mb-3">Accesos Directos</h6>
+
+        <div class="d-flex flex-wrap gap-2">
+          {% if user.es_admin %}
+          <a
+            href="{% url 'dashboard_admin' %}"
+            class="btn btn-outline-dark btn-sm rounded-pill d-inline-flex align-items-center gap-1"
+            title="Ir al Panel de Control de administración"
+            aria-label="Ir al Panel de Control de administración"
+          >
+            <i class="bi bi-speedometer2"></i> Panel de Control
+          </a>
+          <a
+            href="{% url 'gestion_usuarios' %}"
+            class="btn btn-outline-secondary btn-sm rounded-pill d-inline-flex align-items-center gap-1"
+            title="Gestionar usuarios del sistema"
+            aria-label="Gestionar usuarios del sistema"
+          >
+            <i class="bi bi-people-fill"></i> Usuarios
+          </a>
+          <a
+            href="{% url 'gestion_reservas' %}"
+            class="btn btn-outline-success btn-sm rounded-pill d-inline-flex align-items-center gap-1"
+            title="Gestionar reservas del sistema"
+            aria-label="Gestionar reservas del sistema"
+          >
+            <i class="bi bi-calendar-check"></i> Reservas
+          </a>
+          <a
+            href="{% url 'listar_paquetes' %}"
+            class="btn btn-outline-primary btn-sm rounded-pill d-inline-flex align-items-center gap-1"
+            title="Gestionar paquetes y destinos turísticos"
+            aria-label="Gestionar paquetes y destinos turísticos"
+          >
+            <i class="bi bi-map-fill"></i> Destinos
+          </a>
+          {% elif user.es_guia %}
+          <a
+            href="{% url 'index' %}"
+            class="btn btn-outline-primary btn-sm rounded-pill d-inline-flex align-items-center gap-1"
+            title="Ir a la página de inicio"
+            aria-label="Ir a la página de inicio"
+          >
+            <i class="bi bi-house-door-fill"></i> Inicio
+          </a>
+          <a
+            href="{% url 'tours' %}"
+            class="btn btn-outline-success btn-sm rounded-pill d-inline-flex align-items-center gap-1"
+            title="Explorar catálogo de destinos turísticos"
+            aria-label="Explorar catálogo de destinos turísticos"
+          >
+            <i class="bi bi-compass"></i> Ver Destinos
+          </a>
+          {% else %}
+          <a
+            href="{% url 'dashboard_turista' %}"
+            class="btn btn-outline-success btn-sm rounded-pill d-inline-flex align-items-center gap-1"
+            title="Ir a mi Panel de Control de viajero"
+            aria-label="Ir a mi Panel de Control de viajero"
+          >
+            <i class="bi bi-grid-1x2-fill"></i> Panel de Control
+          </a>
+          <a
+            href="{% url 'panel_rapido' %}"
+            class="btn btn-outline-dark btn-sm rounded-pill d-inline-flex align-items-center gap-1"
+            title="Ir al Panel Rápido"
+          >
+            <i class="bi bi-house-door-fill"></i> Panel Rápido
+          </a>
+          <a
+            href="{% url 'mis_reservas_usuario' %}"
+            class="btn btn-outline-primary btn-sm rounded-pill d-inline-flex align-items-center gap-1"
+            title="Ver mis reservas de viajes"
+          >
+            <i class="bi bi-calendar2-check-fill"></i> Reservas
+          </a>
+          <a
+            href="{% url 'mis_comprobantes' %}"
+            class="btn btn-outline-secondary btn-sm rounded-pill d-inline-flex align-items-center gap-1"
+            title="Ver mis comprobantes de pago"
+          >
+            <i class="bi bi-wallet2"></i> Comprobantes
+          </a>
+          <a
+            href="{% url 'mis_pqrs' %}"
+            class="btn btn-outline-danger btn-sm rounded-pill d-inline-flex align-items-center gap-1"
+            title="Consultar y radicar solicitudes PQRS"
+          >
+            <i class="bi bi-envelope-check-fill"></i> PQRS
+          </a>
+          {% endif %}
+        </div>
+      </div>
+
+      {% if user.es_turista and reservas_recientes %}
+      <!-- Card Próximas Reservas / Actividad Reciente (Estilo Booking/Airbnb) -->
+      <div class="card border-0 shadow-sm rounded-4 bg-white p-4 mt-4">
+        <div class="d-flex align-items-center justify-content-between mb-3">
+          <h6 class="fw-bold text-dark mb-0">Mis Viajes Recientes</h6>
+          <a href="{% url 'mis_reservas_usuario' %}" class="small text-success text-decoration-none fw-semibold" title="Ver todas mis reservas">
+            Ver todas <i class="bi bi-arrow-right"></i>
+          </a>
+        </div>
+        <div class="d-flex flex-column gap-2">
+          {% for r in reservas_recientes %}
+          <div class="p-2.5 rounded-3 bg-light border d-flex align-items-center justify-content-between gap-2">
+            <div class="text-truncate">
+              <strong class="d-block text-dark small text-truncate">{{ r.paquete.nombre }}</strong>
+              <small class="text-muted"><i class="bi bi-calendar3 me-1"></i>{{ r.fecha_inicio|date:"d M Y" }}</small>
+            </div>
+            <span class="badge rounded-pill {% if r.estado_reserva == 'confirmada' or r.estado_reserva == 'completada' %}bg-success{% elif r.estado_reserva == 'pendiente' %}bg-warning text-dark{% else %}bg-secondary{% endif %} small text-capitalize flex-shrink-0">
+              {{ r.estado_reserva }}
+            </span>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+      {% endif %}
+    </div>
+
+    <!-- Columna Derecha: Tarjeta de Edición de Perfil -->
+    <div class="col-lg-7" data-aos="fade-left">
+      <div class="card border-0 shadow-sm rounded-4 bg-white p-4 p-md-5">
+        <div
+          class="d-flex align-items-center justify-content-between mb-4 pb-2 border-bottom"
+        >
+          <div>
+            <h5 class="fw-bold text-dark mb-1">Editar Perfil</h5>
+            <p class="text-muted small mb-0">
+              Modifica tus datos personales y de contacto
+            </p>
+          </div>
+          <span
+            id="badge_modo_perfil"
+            class="badge bg-light text-secondary border rounded-pill px-3 py-2 small fw-semibold"
+          >
+            <i class="bi bi-lock-fill text-muted me-1"></i> Modo Solo Lectura
+          </span>
+        </div>
+
+        <form
+          method="POST"
+          enctype="multipart/form-data"
+          id="form_perfil_principal"
+          data-confirm-title="¿Confirmar Acción?"
+          data-confirm-message="¿Estás seguro de que deseas guardar los cambios en tu perfil?"
+          data-confirm-btn="Sí, guardar cambios"
+        >
+          {% csrf_token %}
+          <input type="hidden" name="editar_perfil" value="1" />
+
+          <!-- Nombres y Apellidos -->
+          <div class="mb-3">
+            <label class="form-label small fw-semibold text-secondary mb-1"
+              >Nombre Completo</label
+            >
+            <div class="row g-2">
+              <div class="col-sm-6">
+                <div class="form-floating">
+                  <input
+                    type="text"
+                    name="first_name"
+                    class="form-control rounded-3"
+                    id="first_name"
+                    value="{{ user.first_name }}"
+                    placeholder="Nombres"
+                    title="Ingresa tus nombres"
+                    required
+                    disabled
+                  />
+                  <label for="first_name">Nombres</label>
+                </div>
+              </div>
+              <div class="col-sm-6">
+                <div class="form-floating">
+                  <input
+                    type="text"
+                    name="last_name"
+                    class="form-control rounded-3"
+                    id="last_name"
+                    value="{{ user.last_name }}"
+                    placeholder="Apellidos"
+                    title="Ingresa tus apellidos"
+                    required
+                    disabled
+                  />
+                  <label for="last_name">Apellidos</label>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Usuario y Correo (Solo lectura semántico sin inputs) -->
+          <div class="mb-3">
+            <div class="row g-2">
+              <div class="col-sm-6">
+                <label class="form-label small fw-semibold text-secondary mb-1"
+                  >Nombre de Usuario</label
+                >
+                <div
+                  class="p-2.5 bg-light rounded-3 text-secondary border text-truncate fw-medium"
+                  style="min-height: 42px; display: flex; align-items: center"
+                >
+                  <i class="bi bi-person-badge text-muted me-2"></i
+                  ><span>{{ user.username }}</span>
+                </div>
+              </div>
+              <div class="col-sm-6">
+                <label class="form-label small fw-semibold text-secondary mb-1"
+                  >Correo Electrónico</label
+                >
+                <div
+                  class="p-2.5 bg-light rounded-3 text-secondary border text-truncate fw-medium"
+                  style="min-height: 42px; display: flex; align-items: center"
+                >
+                  <i class="bi bi-envelope text-muted me-2"></i
+                  ><span>{{ user.email }}</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Documento de Identidad (Solo lectura semántico sin inputs) -->
+          <div class="mb-3">
+            <div class="row g-2">
+              <div class="col-sm-6">
+                <label class="form-label small fw-semibold text-secondary mb-1"
+                  >Tipo de Documento</label
+                >
+                <div
+                  class="p-2.5 bg-light rounded-3 text-secondary border fw-medium"
+                  style="min-height: 42px; display: flex; align-items: center"
+                >
+                  <i class="bi bi-card-heading text-muted me-2"></i
+                  ><span>{{user.get_tipo_documento_display|default:user.tipo_documento}}</span
+                  >
+                </div>
+              </div>
+              <div class="col-sm-6">
+                <label class="form-label small fw-semibold text-secondary mb-1"
+                  >Número de Documento</label
+                >
+                <div
+                  class="p-2.5 bg-light rounded-3 text-secondary border fw-medium"
+                  style="min-height: 42px; display: flex; align-items: center"
+                >
+                  <i class="bi bi-shield-check text-muted me-2"></i
+                  ><span>{{ user.numero_documento }}</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Contacto (Celular) -->
+          <div class="mb-3">
+            <label
+              for="telefono"
+              class="form-label small fw-semibold text-secondary mb-1"
+              >Número de Celular</label
+            >
+            <input
+              type="tel"
+              name="telefono"
+              class="form-control rounded-3 py-2.5"
+              id="telefono"
+              value="{{ user.telefono }}"
+              placeholder="3001234567"
+              title="Ingresa tu número de teléfono celular"
+              required
+              disabled
+            />
+          </div>
+
+          <!-- Sección: Ubicación Geográfica (Selectores en cascada) -->
+          <div class="mb-3">
+            <label class="form-label small fw-semibold text-secondary mb-1"
+              >Lugar de origen o residencia</label
+            >
+            <div class="row g-2">
+              <div class="col-md-4">
+                <select
+                  name="pais"
+                  id="id_pais"
+                  class="form-select rounded-3 py-2.5 px-3 text-secondary"
+                  data-prev="{{ user.pais|default:'' }}"
+                  title="Selecciona tu país de origen o residencia"
+                  required
+                  disabled
+                >
+                  <option value="" selected disabled>País...</option>
+                </select>
+              </div>
+              <div class="col-md-4">
+                <select
+                  name="departamento"
+                  id="id_departamento"
+                  class="form-select rounded-3 py-2.5 px-3 text-secondary"
+                  data-prev="{{ user.departamento|default:'' }}"
+                  title="Selecciona tu departamento o estado"
+                  required
+                  disabled
+                >
+                  <option value="" selected disabled>Departamento...</option>
+                </select>
+              </div>
+              <div class="col-md-4">
+                <select
+                  name="ciudad"
+                  id="id_ciudad"
+                  class="form-select rounded-3 py-2.5 px-3 text-secondary"
+                  data-prev="{{ user.ciudad|default:'' }}"
+                  title="Selecciona tu municipio o ciudad"
+                  required
+                  disabled
+                >
+                  <option value="" selected disabled>Municipio...</option>
+                </select>
+              </div>
+            </div>
+            <input
+              type="hidden"
+              name="residencia"
+              id="id_residencia"
+              value="{{ user.residencia|default:'' }}"
+            />
+          </div>
+
+          {% if user.es_guia %}
+          <!-- Datos Profesionales de Guía -->
+          <div class="mb-3 p-3 bg-light rounded-3 border">
+            <h6 class="fw-bold text-primary mb-2">
+              Información de Guía Turístico
+            </h6>
+            <div class="row g-2">
+              <div class="col-sm-6">
+                <label
+                  for="licencia"
+                  class="form-label small fw-semibold text-secondary mb-1"
+                  >Licencia de Turismo</label
+                >
+                <input
+                  type="text"
+                  name="numero_tarjeta_profesional"
+                  class="form-control rounded-3 py-2"
+                  id="licencia"
+                  value="{{ user.numero_tarjeta_profesional|default:'' }}"
+                  placeholder="Tarjeta Profesional / RNT"
+                  title="Ingresa tu número de tarjeta profesional o RNT"
+                  disabled
+                />
+              </div>
+              <div class="col-sm-6">
+                <label
+                  for="salud"
+                  class="form-label small fw-semibold text-secondary mb-1"
+                  >Entidad de Salud / EPS</label
+                >
+                <input
+                  type="text"
+                  name="entidad_salud"
+                  class="form-control rounded-3 py-2"
+                  id="salud"
+                  value="{{ user.entidad_salud|default:'' }}"
+                  placeholder="EPS o Entidad de Salud"
+                  title="Ingresa tu EPS o entidad de salud"
+                  disabled
+                />
+              </div>
+            </div>
+          </div>
+          {% endif %}
+
+          <!-- Botones de Acción (Guardar y Cancelar) -->
+          <div class="d-flex justify-content-end align-items-center pt-3 border-top gap-2">
+            <button
+              type="button"
+              id="btn_cancelar_edicion"
+              class="btn btn-outline-secondary rounded-3 px-4 py-2.5 fw-semibold shadow-sm d-none align-items-center gap-2"
+              title="Cancelar edición y descartar cambios"
+            >
+              <i class="bi bi-x-circle"></i>
+              <span>Cancelar</span>
+            </button>
+            <button
+              type="button"
+              id="btn_toggle_editar_bottom"
+              class="btn btn-outline-success rounded-3 px-5 py-2.5 fw-bold shadow-sm d-inline-flex align-items-center gap-2"
+              title="Habilitar edición del perfil"
+              data-confirm-title="¿Confirmar Acción?"
+              data-confirm-message="¿Estás seguro de que deseas guardar los cambios en tu perfil?"
+              data-confirm-btn="Sí, guardar cambios"
+            >
+              <i class="bi bi-pencil-square"></i>
+              <span class="btn-text">Editar</span>
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="{% static 'js/auth/paises_ciudades.js' %}"></script>
+<script>
+  function previewAvatar(input) {
+    if (input.files && input.files[0]) {
+      if (typeof window.activarModoEdicionPerfil === "function") {
+        window.activarModoEdicionPerfil();
+      }
+      const reader = new FileReader();
+      reader.onload = function (e) {
+        const preview = document.getElementById("avatar-preview-img");
+        if (preview) preview.src = e.target.result;
+
+        const form = document.getElementById("form_perfil_principal");
+        const modalEl = document.getElementById("modalConfirmacionMonagua");
+        const btnConfirmar = document.getElementById("btnConfirmarAccionMonagua");
+        let confirmado = false;
+
+        if (btnConfirmar) {
+          btnConfirmar.addEventListener("click", () => { confirmado = true; }, { once: true });
+        }
+        if (modalEl) {
+          modalEl.addEventListener("hidden.bs.modal", () => {
+            if (!confirmado) window.location.reload();
+          }, { once: true });
+        }
+        if (form) form.requestSubmit();
+      };
+      reader.readAsDataURL(input.files[0]);
+    }
+  }
+
+  document.addEventListener("DOMContentLoaded", function () {
+    let modoEdicionActivo = false;
+    const form = document.getElementById("form_perfil_principal");
+    const btnTop = document.getElementById("btn_toggle_editar_top");
+    const btnBottom = document.getElementById("btn_toggle_editar_bottom");
+    const btnCancelar = document.getElementById("btn_cancelar_edicion");
+    const badgeModo = document.getElementById("badge_modo_perfil");
+    const avatarInput = document.getElementById("id_imagen_perfil");
+    const avatarImg = document.getElementById("avatar-preview-img");
+    const avatarOriginalSrc = avatarImg ? avatarImg.src : "";
+
+    function activarModoEdicion() {
+      if (modoEdicionActivo) return;
+      modoEdicionActivo = true;
+
+      // Habilitar campos del formulario
+      if (form) {
+        const campos = form.querySelectorAll("input:not([type='hidden']), select, textarea");
+        campos.forEach(function (campo) {
+          campo.removeAttribute("disabled");
+          campo.disabled = false;
+        });
+      }
+
+      // Desbloquear selectores de país, departamento y ciudad
+      if (typeof window.habilitarSelectoresGeografia === "function") {
+        window.habilitarSelectoresGeografia();
+      } else {
+        const selectPais = document.getElementById("id_pais");
+        if (selectPais) {
+          selectPais.removeAttribute("disabled");
+          selectPais.disabled = false;
+        }
+      }
+
+      // Asegurar avatar activo
+      if (avatarInput) {
+        avatarInput.removeAttribute("disabled");
+        avatarInput.disabled = false;
+      }
+
+      // Actualizar badge de estado
+      if (badgeModo) {
+        badgeModo.className = "badge bg-success bg-opacity-10 text-success border border-success border-opacity-25 rounded-pill px-3 py-2 small fw-semibold";
+        badgeModo.innerHTML = '<i class="bi bi-pencil-fill me-1"></i> Modo Edición Activo';
+      }
+
+      // Mostrar botón Cancelar
+      if (btnCancelar) {
+        btnCancelar.classList.remove("d-none");
+        btnCancelar.classList.add("d-inline-flex");
+      }
+
+      // Actualizar botón superior si existe
+      if (btnTop) {
+        btnTop.type = "button";
+        btnTop.className = "btn btn-success rounded-3 px-4 py-2 fw-semibold shadow-sm d-inline-flex align-items-center gap-2";
+        btnTop.title = "Guardar los cambios en el perfil";
+        btnTop.innerHTML = '<i class="bi bi-check2-circle fs-5"></i> <span class="btn-text">Guardar Cambios</span>';
+      }
+
+      // Actualizar botón inferior
+      if (btnBottom) {
+        btnBottom.type = "submit";
+        btnBottom.className = "btn btn-success rounded-3 px-5 py-2.5 fw-bold shadow-sm d-inline-flex align-items-center gap-2";
+        btnBottom.title = "Guardar los cambios en el perfil";
+        btnBottom.innerHTML = '<i class="bi bi-check-circle-fill"></i> <span class="btn-text">Guardar Cambios</span>';
+      }
+
+      // Focalizar el primer campo editable
+      const firstInput = document.getElementById("first_name");
+      if (firstInput) {
+        firstInput.focus();
+      }
+    }
+
+    function cancelarModoEdicion() {
+      if (!modoEdicionActivo) return;
+      modoEdicionActivo = false;
+
+      // Restaurar formulario a su estado original
+      if (form) {
+        form.reset();
+        const campos = form.querySelectorAll("input:not([type='hidden']), select, textarea");
+        campos.forEach(function (campo) {
+          campo.setAttribute("disabled", "disabled");
+          campo.disabled = true;
+        });
+      }
+
+      // Restaurar avatar previsualizado si fue cambiado
+      if (avatarInput) {
+        avatarInput.value = "";
+      }
+      if (avatarImg && avatarOriginalSrc) {
+        avatarImg.src = avatarOriginalSrc;
+      }
+
+      // Ocultar botón Cancelar
+      if (btnCancelar) {
+        btnCancelar.classList.add("d-none");
+        btnCancelar.classList.remove("d-inline-flex");
+      }
+
+      // Restaurar badge de estado
+      if (badgeModo) {
+        badgeModo.className = "badge bg-light text-secondary border rounded-pill px-3 py-2 small fw-semibold";
+        badgeModo.innerHTML = '<i class="bi bi-lock-fill text-muted me-1"></i> Modo Solo Lectura';
+      }
+
+      // Restaurar botón superior si existe
+      if (btnTop) {
+        btnTop.type = "button";
+        btnTop.className = "btn btn-outline-success rounded-3 px-4 py-2 fw-semibold shadow-sm d-inline-flex align-items-center gap-2";
+        btnTop.title = "Habilitar edición del perfil";
+        btnTop.innerHTML = '<i class="bi bi-pencil-square fs-5"></i> <span class="btn-text">Editar</span>';
+      }
+
+      // Restaurar botón inferior
+      if (btnBottom) {
+        btnBottom.type = "button";
+        btnBottom.className = "btn btn-outline-success rounded-3 px-5 py-2.5 fw-bold shadow-sm d-inline-flex align-items-center gap-2";
+        btnBottom.title = "Habilitar edición del perfil";
+        btnBottom.innerHTML = '<i class="bi bi-pencil-square"></i> <span class="btn-text">Editar</span>';
+      }
+    }
+
+    // Exponer función globalmente para previewAvatar
+    window.activarModoEdicionPerfil = activarModoEdicion;
+
+    if (btnCancelar) {
+      btnCancelar.addEventListener("click", function (e) {
+        e.preventDefault();
+        cancelarModoEdicion();
+      });
+    }
+
+    if (btnTop) {
+      btnTop.addEventListener("click", function (e) {
+        if (!modoEdicionActivo) {
+          e.preventDefault();
+          activarModoEdicion();
+        } else if (form) {
+          e.preventDefault();
+          if (form.checkValidity()) {
+            form.requestSubmit(btnTop);
+          } else {
+            form.reportValidity();
+          }
+        }
+      });
+    }
+
+    if (btnBottom) {
+      btnBottom.addEventListener("click", function (e) {
+        if (!modoEdicionActivo) {
+          e.preventDefault();
+          activarModoEdicion();
+        }
+        // Si ya está activo, el type="submit" dispara naturalmente el submit y el modal de confirmación
+      });
+    }
+  });
+</script>
+{% endblock %}

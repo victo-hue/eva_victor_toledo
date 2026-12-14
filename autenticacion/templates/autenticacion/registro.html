@@ -1,0 +1,400 @@
+{% extends "base.html" %}
+{% load static %}
+{% block main_class %}pt-0{% endblock %}
+{% block titulo %}Crear Cuenta - Monagua{% endblock %}
+{% block content %}
+<!-- ============================================================ -->
+<!-- CONTENEDOR PRINCIPAL: Formulario Centrado con Fondo -->
+<!-- ============================================================ -->
+<div
+  class="min-vh-100 d-flex flex-column justify-content-center align-items-center pt-5 pb-5 px-3 registro-hero-bg"
+  style="
+    background-image: url('{% static 'img/difuminado.webp' %}');
+    background-size: cover;
+    background-position: center;
+    background-attachment: fixed;
+  "
+>
+  <div
+    class="w-100 p-2 p-sm-4 my-5"
+    style="max-width: 680px"
+    data-aos="fade-up"
+    data-aos-duration="1000"
+  >
+    <!-- Botón de retroceso estilo Meta -->
+    <div class="mb-3" data-aos="fade-right" data-aos-delay="50">
+      <a
+        href="{% url 'login' %}{% if request.GET.next %}?next={{ request.GET.next|urlencode }}{% endif %}"
+        class="btn btn-light rounded-circle d-inline-flex align-items-center justify-content-center border shadow-xs"
+        style="width: 38px; height: 38px"
+        title="Volver al inicio de sesión"
+      >
+        <i class="bi bi-chevron-left text-dark"></i>
+      </a>
+    </div>
+
+    <!-- Branding y Cabecera Editorial -->
+    <div class="mb-4" data-aos="fade-up" data-aos-delay="100">
+      <div class="d-flex align-items-center gap-2 mb-2">
+        <img
+          src="{% static 'img/Logo.webp' %}"
+          alt="Logo Monagua"
+          width="28"
+          height="28"
+        />
+        <span class="fw-bold text-success small text-uppercase tracking-wider"
+          >Monagua</span
+        >
+      </div>
+      <h1 class="h3 fw-bold text-dark mb-2">
+        Empieza a usar Monagua con una cuenta
+      </h1>
+      <p class="text-muted small fw-medium mb-0">
+        Con una cuenta de Monagua puedes reservar experiencias únicas, acceder a
+        promociones y explorar las montañas de Mongua de forma fácil y segura.
+      </p>
+    </div>
+
+    <!-- Formulario de Registro -->
+    <form id="formularioRegistro" method="POST" action="">
+      {% csrf_token %}
+      <input type="hidden" name="next" value="{{ request.GET.next }}" />
+
+      <!-- Sección: Nombre y Apellido (2 Columnas) -->
+      <div class="mb-3" data-aos="fade-up" data-aos-delay="150">
+        <label class="form-label small fw-semibold text-secondary ps-3 mb-1"
+          >Nombre completo</label
+        >
+        <div class="row g-2">
+          <div class="col-sm-6">
+            <input
+              type="text"
+              name="first_name"
+              id="id_first_name"
+              value="{{ form.first_name.value|default:'' }}"
+              class="form-control rounded-pill py-3 px-4 {% if form.first_name.errors %}is-invalid{% endif %}"
+              placeholder="Nombres"
+              required
+            />
+            {% if form.first_name.errors %}
+            <div class="invalid-feedback ms-3 d-block" data-server-error="true">
+              {{ form.first_name.errors.0 }}
+            </div>
+            {% endif %}
+          </div>
+          <div class="col-sm-6">
+            <input
+              type="text"
+              name="last_name"
+              id="id_last_name"
+              value="{{ form.last_name.value|default:'' }}"
+              class="form-control rounded-pill py-3 px-4 {% if form.last_name.errors %}is-invalid{% endif %}"
+              placeholder="Apellidos"
+              required
+            />
+            {% if form.last_name.errors %}
+            <div class="invalid-feedback ms-3 d-block" data-server-error="true">
+              {{ form.last_name.errors.0 }}
+            </div>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+
+      <!-- Sección: Nombre de Usuario (Apodo) -->
+      <div class="mb-3" data-aos="fade-up" data-aos-delay="200">
+        <label
+          for="id_username"
+          class="form-label small fw-semibold text-secondary ps-3 mb-1"
+          >Nombre de usuario (Apodo)</label
+        >
+        <input
+          type="text"
+          name="username"
+          id="id_username"
+          value="{{ form.username.value|default:'' }}"
+          class="form-control rounded-pill py-3 px-4 {% if form.username.errors %}is-invalid{% endif %}"
+          placeholder="aventurero_mongua"
+          maxlength="30"
+          pattern="^[A-Za-z0-9_]{4,30}$"
+          title="Solo letras, números y guión bajo (_). Entre 4 y 30 caracteres. Sin símbolos como / ( ) = ? ni espacios."
+          autocomplete="username"
+          hx-get="{% url 'verificar_apodo_htmx' %}"
+          hx-trigger="keyup changed delay:400ms"
+          hx-target="#username-feedback"
+          hx-swap="innerHTML"
+          required
+        />
+        <div class="form-text text-muted ms-3 small mt-1">
+          <i class="bi bi-shield-check me-1"></i>Solo letras, números y guión bajo (_). Mín. 4 caracteres. Sin símbolos como / ( ) = ? ni espacios.
+        </div>
+        <div id="username-feedback">
+          {% if form.username.errors %}
+          <div class="invalid-feedback ms-3 d-block" data-server-error="true">
+            {{ form.username.errors.0 }}
+          </div>
+          {% endif %}
+        </div>
+      </div>
+
+      <!-- Sección: Identificación (2 Columnas) -->
+      <div class="mb-3" data-aos="fade-up" data-aos-delay="250">
+        <div class="row g-2">
+          <div class="col-sm-6">
+            <label
+              for="id_tipo_documento"
+              class="form-label small fw-semibold text-secondary ps-3 mb-1"
+              >Tipo de documento</label
+            >
+            <select
+              name="tipo_documento"
+              id="id_tipo_documento"
+              class="form-select rounded-pill py-3 px-4 text-secondary {% if form.tipo_documento.errors %}is-invalid{% endif %}"
+              required
+            >
+              <option value="" {% if not form.tipo_documento.value %}selected{% endif %} disabled>
+                Selecciona tipo
+              </option>
+              <option value="CC" {% if form.tipo_documento.value == "CC" %}selected{% endif %}>
+                Cédula de Ciudadanía (CC)
+              </option>
+              <option value="CE" {% if form.tipo_documento.value == "CE" %}selected{% endif %}>
+                Cédula de Extranjería (CE)
+              </option>
+              <option value="PASAPORTE" {% if form.tipo_documento.value == "PASAPORTE" or form.tipo_documento.value == "PAS" %}selected{% endif %}>
+                Pasaporte (PAS)
+              </option>
+            </select>
+            {% if form.tipo_documento.errors %}
+            <div class="invalid-feedback ms-3 d-block" data-server-error="true">
+              {{ form.tipo_documento.errors.0 }}
+            </div>
+            {% endif %}
+          </div>
+          <div class="col-sm-6">
+            <label
+              for="id_numero_documento"
+              class="form-label small fw-semibold text-secondary ps-3 mb-1"
+              >Número de documento</label
+            >
+            <input
+              type="text"
+              name="numero_documento"
+              id="id_numero_documento"
+              value="{{ form.numero_documento.value|default:'' }}"
+              class="form-control rounded-pill py-3 px-4 {% if form.numero_documento.errors %}is-invalid{% endif %}"
+              placeholder="1000000000"
+              maxlength="10"
+              pattern="[0-9]{6,10}"
+              title="Solo números (entre 6 y 10 dígitos)"
+              hx-get="{% url 'verificar_documento_htmx' %}"
+              hx-trigger="keyup changed delay:400ms"
+              hx-target="#documento-feedback"
+              hx-swap="innerHTML"
+              required
+              oninput="
+                this.value = this.value.replace(/[^0-9]/g, '').slice(0, 10)
+              "
+            />
+            <div id="documento-feedback">
+              {% if form.numero_documento.errors %}
+              <div class="invalid-feedback ms-3 d-block" data-server-error="true">
+                {{ form.numero_documento.errors.0 }}
+              </div>
+              {% endif %}
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Sección: Ubicación Geográfica (Selectores en cascada) -->
+      <div class="mb-3" data-aos="fade-up" data-aos-delay="300">
+        <label class="form-label small fw-semibold text-secondary ps-3 mb-1"
+          >Lugar de origen o residencia</label
+        >
+        <div class="row g-2">
+          <div class="col-md-4">
+            <select
+              name="pais"
+              id="id_pais"
+              class="form-select rounded-pill py-3 px-3 text-secondary {% if form.pais.errors %}is-invalid{% endif %}"
+              data-prev="{{ form.pais.value|default:'' }}"
+              required
+            >
+              <option value="" selected disabled>País...</option>
+            </select>
+          </div>
+          <div class="col-md-4">
+            <select
+              name="departamento"
+              id="id_departamento"
+              class="form-select rounded-pill py-3 px-3 text-secondary {% if form.departamento.errors %}is-invalid{% endif %}"
+              data-prev="{{ form.departamento.value|default:'' }}"
+              required
+              disabled
+            >
+              <option value="" selected disabled>Departamento...</option>
+            </select>
+          </div>
+          <div class="col-md-4">
+            <select
+              name="ciudad"
+              id="id_ciudad"
+              class="form-select rounded-pill py-3 px-3 text-secondary {% if form.ciudad.errors %}is-invalid{% endif %}"
+              data-prev="{{ form.ciudad.value|default:'' }}"
+              required
+              disabled
+            >
+              <option value="" selected disabled>Municipio...</option>
+            </select>
+          </div>
+        </div>
+        {% if form.pais.errors or form.departamento.errors or form.ciudad.errors %}
+        <div class="invalid-feedback ms-3 d-block" data-server-error="true">
+          {{ form.pais.errors.0|default:form.departamento.errors.0|default:form.ciudad.errors.0 }}
+        </div>
+        {% endif %}
+      </div>
+
+      <!-- Sección: Contacto (Celular y Correo) -->
+      <div class="mb-3" data-aos="fade-up" data-aos-delay="350">
+        <div class="row g-2">
+          <div class="col-sm-6">
+            <label
+              for="id_telefono"
+              class="form-label small fw-semibold text-secondary ps-3 mb-1"
+              >Número de celular</label
+            >
+            <input
+              type="tel"
+              name="telefono"
+              id="id_telefono"
+              value="{{ form.telefono.value|default:'' }}"
+              class="form-control rounded-pill py-3 px-4 {% if form.telefono.errors %}is-invalid{% endif %}"
+              placeholder="3001234567"
+              required
+              maxlength="15"
+              pattern="[0-9]{7,15}"
+              title="Solo números (entre 7 y 15 dígitos)"
+              hx-get="{% url 'verificar_telefono_htmx' %}"
+              hx-trigger="keyup changed delay:400ms"
+              hx-target="#telefono-feedback"
+              hx-swap="innerHTML"
+              oninput="this.value = this.value.replace(/[^0-9]/g, '')"
+            />
+            <div id="telefono-feedback">
+              {% if form.telefono.errors %}
+              <div class="invalid-feedback ms-3 d-block" data-server-error="true">
+                {{ form.telefono.errors.0 }}
+              </div>
+              {% endif %}
+            </div>
+          </div>
+          <div class="col-sm-6">
+            <label
+              for="id_email"
+              class="form-label small fw-semibold text-secondary ps-3 mb-1"
+              >Correo electrónico</label
+            >
+            <input
+              type="email"
+              name="email"
+              id="id_email"
+              value="{{ form.email.value|default:'' }}"
+              class="form-control rounded-pill py-3 px-4 {% if form.email.errors %}is-invalid{% endif %}"
+              placeholder="aventura@monagua.com"
+              hx-get="{% url 'verificar_email_htmx' %}"
+              hx-trigger="keyup changed delay:400ms"
+              hx-target="#email-feedback"
+              hx-swap="innerHTML"
+              required
+            />
+            <div id="email-feedback">
+              {% if form.email.errors %}
+              <div class="invalid-feedback ms-3 d-block" data-server-error="true">
+                {{ form.email.errors.0 }}
+              </div>
+              {% endif %}
+            </div>
+          </div>
+        </div>
+        <p class="small text-muted px-3 mt-2 mb-0" style="font-size: 0.78rem">
+          Es posible que te enviemos códigos de confirmación y notificaciones de
+          tus reservas.
+        </p>
+      </div>
+
+      <!-- Sección: Contraseñas y Seguridad con Alpine.js (partial reutilizable) -->
+      <div data-aos="fade-up" data-aos-delay="400">
+        {% include 'autenticacion/partials/campos_password_segura.html' with pass1_id='pass1' pass2_id='pass2' pass1_name='password' pass2_name='confirmar_password' pass1_label='Contraseña' pass2_label='Confirmar contraseña' pass1_errors=form.password.errors pass2_errors=form.confirmar_password.errors %}
+      </div>
+
+      <!-- Términos y Condiciones -->
+      <div
+        class="form-check mb-4 ps-4 ms-2"
+        data-aos="fade-up"
+        data-aos-delay="500"
+      >
+        <input
+          type="checkbox"
+          class="form-check-input border-secondary shadow-sm"
+          id="terminos"
+          required
+        />
+        <label class="form-check-label text-muted small" for="terminos">
+          He leído y acepto los
+          <a
+            href="{% url 'terminos' %}"
+            target="_blank"
+            class="link-success fw-bold text-decoration-none"
+            >Términos y Condiciones, Políticas de Pago y Tratamiento de Datos</a
+          >
+          de Monagua.
+        </label>
+      </div>
+
+      <!-- Botones de Acción (Estilo Meta: Botón Principal + Botón Secundario) -->
+      <div
+        class="d-grid gap-2 pt-1 mb-4"
+        data-aos="fade-up"
+        data-aos-delay="550"
+      >
+        <button
+          type="submit"
+          id="btnRegistrarse"
+          class="btn btn-success rounded-pill py-3 fw-bold shadow-sm"
+          title="Completar registro y crear mi cuenta en Monagua"
+          aria-label="Completar registro y crear mi cuenta en Monagua"
+        >
+          Crear Cuenta
+        </button>
+        <a
+          href="{% url 'login' %}{% if request.GET.next %}?next={{ request.GET.next|urlencode }}{% endif %}"
+          class="btn btn-light rounded-pill py-3 fw-semibold text-secondary border-0 shadow-sm text-center"
+          title="Ir a iniciar sesión con una cuenta existente"
+          aria-label="Ir a iniciar sesión con una cuenta existente"
+        >
+          Ya tengo una cuenta
+        </a>
+      </div>
+    </form>
+
+    <!-- Pie sutil -->
+    <div class="text-center" data-aos="fade-up" data-aos-delay="600">
+      <p class="small text-muted mb-0">
+        ¿Necesitas ayuda?
+        <a
+          href="{% url 'nosotros' %}"
+          class="link-secondary fw-semibold text-decoration-none ms-1"
+          >Contáctanos</a
+        >
+      </p>
+    </div>
+  </div>
+</div>
+
+<!-- Scripts de Geografía y Validación con Protección de Doble Clic -->
+<script src="{% static 'js/auth/paises_ciudades.js' %}"></script>
+<script src="{% static 'js/auth/realtime_validation.js' %}?v=2"></script>
+
+{% block mascota %}{% endblock %} {% endblock %}

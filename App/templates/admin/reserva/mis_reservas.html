@@ -1,0 +1,488 @@
+{% extends "usuario/base-turista-dashboard.html" %}
+{% load static humanize %}
+
+{% block title %}Mis Reservas | Monagua{% endblock %}
+
+{% block content %}
+{% include "partials/breadcrumbs.html" with current_title="Mis Reservas" current_icon="bi bi-calendar-check-fill" %}
+
+<!-- Contenedor dinámico SPA para HTMX -->
+<div id="mis-reservas-container" class="container py-4 mx-auto">
+
+    <!-- ── 1. Encabezado y Filtros Rápidos en Vivo con HTMX ── -->
+    <div class="card border-0 shadow-sm rounded-4 mb-4 bg-white">
+        <div class="card-body d-flex justify-content-between align-items-center flex-wrap gap-3">
+            <div>
+                <h2 class="fw-bold text-success mb-1">
+                    <i class="bi bi-archive text-success me-2"></i>Mis Aventuras Reservadas
+                </h2>
+                <p class="text-muted mb-0">Gestiona tus reservas activas, visualiza tus comprobantes o cancela si se te presentó un imprevisto sin recargar la página.</p>
+            </div>
+
+            <!-- Botones de Filtro en Vivo con HTMX -->
+            <div class="d-flex align-items-center gap-2 flex-wrap">
+                <a href="{% url 'mis_reservas_usuario' %}"
+                   hx-get="{% url 'mis_reservas_usuario' %}"
+                   hx-target="#mis-reservas-container"
+                   hx-select="#mis-reservas-container"
+                   hx-swap="outerHTML"
+                   hx-push-url="true"
+                   class="btn btn-sm rounded-pill px-3 py-1.5 fw-semibold transition-all {% if not estado_filtro %}btn-success text-white shadow-sm{% else %}btn-light text-secondary border{% endif %}">
+                    Todas ({{ total_todas|default:"0" }})
+                </a>
+
+                <a href="{% url 'mis_reservas_usuario' %}?estado=pendiente"
+                   hx-get="{% url 'mis_reservas_usuario' %}?estado=pendiente"
+                   hx-target="#mis-reservas-container"
+                   hx-select="#mis-reservas-container"
+                   hx-swap="outerHTML"
+                   hx-push-url="true"
+                   class="btn btn-sm rounded-pill px-3 py-1.5 fw-semibold transition-all {% if estado_filtro == 'pendiente' %}btn-warning text-dark shadow-sm{% else %}btn-light text-secondary border{% endif %}">
+                    Pendientes ({{ total_pendientes|default:"0" }})
+                </a>
+
+                <a href="{% url 'mis_reservas_usuario' %}?estado=confirmada"
+                   hx-get="{% url 'mis_reservas_usuario' %}?estado=confirmada"
+                   hx-target="#mis-reservas-container"
+                   hx-select="#mis-reservas-container"
+                   hx-swap="outerHTML"
+                   hx-push-url="true"
+                   class="btn btn-sm rounded-pill px-3 py-1.5 fw-semibold transition-all {% if estado_filtro == 'confirmada' %}btn-success text-white shadow-sm{% else %}btn-light text-secondary border{% endif %}">
+                    Confirmadas ({{ total_confirmadas|default:"0" }})
+                </a>
+
+                <a href="{% url 'mis_cancelaciones' %}" class="btn btn-sm btn-outline-danger rounded-pill px-3 py-1.5 fw-semibold shadow-sm">
+                    <i class="bi bi-x-circle me-1"></i>Ver Mis Cancelaciones
+                </a>
+            </div>
+        </div>
+    </div>
+
+    {% include "partials/politicas_cancelacion.html" with modo='reserva' %}
+
+    <!-- ── 2. Listado de Reservas ── -->
+    {% if reservas %}
+        <div class="row g-4">
+            {% for reserva in reservas %}
+                <div class="col-12" id="reserva-card-{{ reserva.id }}">
+                    <div class="card border-0 shadow-sm rounded-4 overflow-hidden bg-white">
+                        <div class="row g-0 align-items-stretch">
+                            
+                            <!-- Foto del Paquete -->
+                            <div class="col-md-3 position-relative overflow-hidden" style="min-height: 200px;">
+                                {% if reserva.paquete.imagen %}
+                                    <img src="{{ reserva.paquete.imagen.url }}" class="w-100 h-100 position-absolute start-0 top-0" style="object-fit: cover; object-position: center;" alt="{{ reserva.paquete.nombre }}" title="{{ reserva.paquete.nombre }}">
+                                {% else %}
+                                    <img src="{% static 'img/Fondo.webp' %}" class="w-100 h-100 position-absolute start-0 top-0" style="object-fit: cover; object-position: center;" alt="Imagen por defecto" title="Monagua - Experiencia Turística">
+                                {% endif %}
+                            </div>
+
+                            <!-- Contenido de la Reserva -->
+                            <div class="col-md-9 d-flex flex-column">
+                                <div class="card-body p-3 d-flex flex-column h-100">
+                                    
+                                    <div class="d-flex justify-content-between align-items-start flex-wrap gap-2 mb-2">
+                                        <div>
+                                            <h5 class="fw-bold text-dark mb-0">{{ reserva.paquete.nombre }}</h5>
+                                            <p class="text-muted small mb-0"><i class="bi bi-journal-check me-1"></i>Reserva #{{ reserva.id }}</p>
+                                        </div>
+                                        <div>
+                                            {% with estado=reserva.estado_reserva %}
+                                                {% if estado == 'pendiente' %}
+                                                    <span class="badge bg-warning text-dark rounded-pill px-3 py-2"><i class="bi bi-clock me-1"></i>Pendiente de Pago</span>
+                                                {% elif estado == 'confirmada' %}
+                                                    <span class="badge bg-success text-white rounded-pill px-3 py-2"><i class="bi bi-check-circle me-1"></i>Confirmada</span>
+                                                {% elif estado == 'cancelada' %}
+                                                    <span class="badge bg-danger text-white rounded-pill px-3 py-2"><i class="bi bi-x-circle me-1"></i>Cancelada</span>
+                                                {% endif %}
+                                            {% endwith %}
+                                        </div>
+                                    </div>
+
+                                    <!-- Datos esenciales -->
+                                    <div class="row g-2 mb-2">
+                                        <div class="col-sm-4"><div class="border rounded-3 px-3 py-2 bg-light h-100"><small class="text-muted d-block">Fecha de Viaje</small><strong class="small"><i class="bi bi-calendar-event me-1 text-success"></i>{{ reserva.fecha_inicio|date:"d M Y"|default:"Por definir" }}</strong></div></div>
+                                        <div class="col-sm-4"><div class="border rounded-3 px-3 py-2 bg-light h-100"><small class="text-muted d-block">Pasajeros</small><strong class="small"><i class="bi bi-people me-1 text-success"></i>{{ reserva.numero_adultos }} Adul. / {{ reserva.numero_menores }} Men.</strong></div></div>
+                                        <div class="col-sm-4"><div class="border-0 rounded-3 px-3 py-2 h-100 bg-success text-white"><small class="d-block text-white-50">Total</small><strong class="small text-white">COP ${{ reserva.monto_total|floatformat:0|intcomma }}</strong></div></div>
+                                    </div>
+
+                                    <!-- Información compacta del paquete -->
+                                    <div class="border rounded-3 px-3 py-2 mb-2 bg-white">
+                                        <div class="d-flex justify-content-between align-items-center gap-2 flex-wrap small">
+                                            <span><i class="bi bi-clock me-1 text-success"></i><strong>Encuentro:</strong> {{ reserva.paquete.hora_encuentro|time:"H:i" }}</span>
+                                            <span><i class="bi bi-geo-alt me-1 text-success"></i><strong>Punto:</strong> {{ reserva.paquete.punto_encuentro|truncatechars:48 }}</span>
+                                            <span class="badge bg-light text-dark border">{{ reserva.paquete.dias_duracion }} d / {{ reserva.paquete.noches_duracion }} n</span>
+                                        </div>
+                                        {% if reserva.paquete.descripcion %}
+                                            <p class="small text-muted mb-0 mt-2 lh-base">{{ reserva.paquete.descripcion }}</p>
+                                        {% endif %}
+                                        {% if reserva.paquete.actividades.all %}
+                                            <div class="d-flex flex-wrap gap-1 mt-2">
+                                                {% for actividad in reserva.paquete.actividades.all|slice:":4" %}
+                                                    <span class="badge bg-light text-dark border fw-normal"><i class="bi bi-check-circle-fill text-success me-1"></i>{{ actividad.nombre }}</span>
+                                                {% endfor %}
+                                            </div>
+                                        {% endif %}
+                                    </div>
+
+                                    <!-- Reglas compactas -->
+                                    <div class="border rounded-3 px-3 py-2 mb-2 small text-secondary d-flex flex-wrap gap-3">
+                                        <span><i class="bi bi-calendar-x me-1"></i><strong>Fecha fija</strong></span>
+                                        <span><i class="bi bi-clock-history me-1"></i><strong>Modificar:</strong> hasta 48 h antes</span>
+                                        {% if reserva.puede_cancelar_viaje %}
+                                            <span class="text-success"><i class="bi bi-check-circle me-1"></i>Cancelación disponible hasta 48 h antes</span>
+                                        {% else %}
+                                            <span class="text-danger"><i class="bi bi-lock-fill me-1"></i>Cancelación bloqueada (menos de 48 h)</span>
+                                        {% endif %}
+                                    </div>
+
+                                    <!-- Sección de Pago y Visualización del Comprobante (Sin recargar) -->
+                                    {% if reserva.pago %}
+                                        <div class="mb-3 border-top pt-3">
+                                            <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-2">
+                                                <h6 class="fw-bold text-secondary mb-0">
+                                                    <i class="bi bi-credit-card me-1"></i> Comprobante de pago enviado
+                                                </h6>
+                                                
+                                                <div class="d-flex align-items-center gap-2">
+                                                    <span class="badge {% if reserva.pago.estado_transaccion == 'aprobado' %}bg-success text-white{% elif reserva.pago.estado_transaccion == 'pendiente' %}bg-warning text-dark{% else %}bg-danger text-white{% endif %} rounded-pill px-2.5 py-1">
+                                                        {{ reserva.pago.get_estado_transaccion_display }}
+                                                    </span>
+
+                                                    {% if reserva.pago.imagen_comprobante %}
+                                                        <!-- Botón para ver comprobante en vivo sin recargar -->
+                                                        <button type="button" 
+                                                                class="btn btn-sm btn-outline-success rounded-pill px-3 py-1 fw-semibold d-inline-flex align-items-center gap-1 shadow-sm"
+                                                                onclick="var box = document.getElementById('comprobante-preview-{{ reserva.id }}'); box.classList.toggle('d-none');">
+                                                            <i class="bi bi-receipt"></i>
+                                                            <span>Ver Comprobante</span>
+                                                        </button>
+                                                    {% endif %}
+                                                </div>
+                                            </div>
+
+                                            <div class="d-flex align-items-center justify-content-between p-2.5 rounded-3 border bg-light flex-wrap gap-2">
+                                                <div class="d-flex align-items-center gap-2.5">
+                                                    {% if reserva.pago.imagen_comprobante %}
+                                                        <img src="{{ reserva.pago.imagen_comprobante.url }}" alt="Comprobante" class="rounded-3 border shadow-sm object-fit-cover" style="width: 44px; height: 44px; cursor: pointer;" onclick="var box = document.getElementById('comprobante-preview-{{ reserva.id }}'); box.classList.toggle('d-none');">
+                                                    {% else %}
+                                                        <div class="rounded-3 bg-white border text-secondary d-flex align-items-center justify-content-center shadow-sm" style="width: 44px; height: 44px;">
+                                                            <i class="bi bi-image"></i>
+                                                        </div>
+                                                    {% endif %}
+                                                    <div>
+                                                        <div class="small fw-semibold text-dark">Referencia: {{ reserva.pago.referencia|default:"—" }}</div>
+                                                        <div class="text-muted small">{{ reserva.pago.banco_origen|default:"Medio desconocido" }} · {{ reserva.pago.fecha_envio|date:"d M Y" }}</div>
+                                                    </div>
+                                                </div>
+                                                <div>
+                                                    <span class="small fw-bold text-success">
+                                                        COP ${% if reserva.pago.monto %}{{ reserva.pago.monto|floatformat:0|intcomma }}{% else %}{{ reserva.monto_total|floatformat:0|intcomma }}{% endif %}
+                                                    </span>
+                                                </div>
+                                            </div>
+
+                                            <!-- Previsualización en vivo del comprobante (toggle sin recarga) -->
+                                            {% if reserva.pago.imagen_comprobante %}
+                                                <div id="comprobante-preview-{{ reserva.id }}" class="mt-3 p-3 bg-light rounded-4 border d-none">
+                                                    <div class="d-flex justify-content-between align-items-center mb-2">
+                                                        <span class="small fw-bold text-dark"><i class="bi bi-image text-success me-1"></i> Comprobante adjunto</span>
+                                                        <div class="d-flex gap-2">
+                                                            <a href="{{ reserva.pago.imagen_comprobante.url }}" target="_blank" class="btn btn-sm btn-white border rounded-pill px-2.5 py-0.5 text-secondary">
+                                                                <i class="bi bi-box-arrow-up-right me-1"></i>Pestaña nueva
+                                                            </a>
+                                                            <button type="button" class="btn-close btn-sm" onclick="document.getElementById('comprobante-preview-{{ reserva.id }}').classList.add('d-none');" aria-label="Cerrar"></button>
+                                                        </div>
+                                                    </div>
+                                                    <div class="text-center bg-white p-2 rounded-3 border">
+                                                        <img src="{{ reserva.pago.imagen_comprobante.url }}" class="img-fluid rounded-2 shadow-sm" style="max-height: 380px; object-fit: contain;" alt="Comprobante #{{ reserva.id }}">
+                                                    </div>
+                                                </div>
+                                            {% endif %}
+                                        </div>
+                                    {% endif %}
+
+                                    <!-- Botones de gestión de personas -->
+                                    {% if reserva.puede_modificar_personas or reserva.puede_reducir_personas_pagada %}
+                                    <div class="mb-3">
+                                        <div class="d-flex flex-wrap align-items-center gap-2">
+                                            {% if reserva.puede_modificar_personas %}
+                                                <button type="button" class="btn btn-outline-secondary rounded-pill px-3 py-2 fw-semibold w-100 w-sm-auto"
+                                                        title="Modificar número de adultos y menores antes de pagar"
+                                                        onclick="document.getElementById('personas-panel-{{ reserva.id }}').classList.toggle('d-none');">
+                                                    <i class="bi bi-people-fill me-1"></i> Modificar personas
+                                                </button>
+                                            {% endif %}
+
+                                            {% if reserva.puede_reducir_personas_pagada %}
+                                                <button type="button" class="btn btn-outline-primary rounded-pill px-3 py-2 fw-semibold w-100 w-sm-auto"
+                                                        title="Reduce el número de participantes sin cancelar toda tu reserva"
+                                                        onclick="document.getElementById('reducir-panel-{{ reserva.id }}').classList.toggle('d-none');">
+                                                    <i class="bi bi-person-dash-fill me-1"></i> Reducir personas (Cancelación parcial)
+                                                </button>
+                                            {% endif %}
+                                        </div>
+
+                                        <!-- Panel de Modificación de personas (antes del pago, máximo 10) -->
+                                        {% if reserva.puede_modificar_personas %}
+                                            <div id="personas-panel-{{ reserva.id }}" class="d-none mt-3 p-3 bg-light rounded-4 border">
+                                                <div class="d-flex justify-content-between align-items-center mb-2">
+                                                    <span class="small fw-bold text-dark">
+                                                        <i class="bi bi-people-fill text-success me-1"></i> Modificar cantidad de personas
+                                                    </span>
+                                                    <button type="button" class="btn-close btn-sm" onclick="document.getElementById('personas-panel-{{ reserva.id }}').classList.add('d-none');" aria-label="Cerrar" title="Cerrar panel"></button>
+                                                </div>
+                                                <p class="small text-muted mb-3">
+                                                    Máximo 10 adultos y 10 menores. Debes realizar el cambio como mínimo 48 horas antes del viaje.
+                                                </p>
+                                                <form method="POST" action="{% url 'modificar_personas_reserva' reserva.id %}">
+                                                    {% csrf_token %}
+                                                    <div class="row g-2 align-items-end">
+                                                        <div class="col-6 col-md-4">
+                                                            <label class="form-label small fw-bold text-dark mb-1">
+                                                                <i class="bi bi-person me-1 text-success"></i>Adultos
+                                                            </label>
+                                                            <input type="number" name="adultos" class="form-control rounded-3" min="1" max="10" value="{{ reserva.numero_adultos }}" required title="Cantidad de adultos (mínimo 1, máximo 10)">
+                                                        </div>
+                                                        <div class="col-6 col-md-4">
+                                                            <label class="form-label small fw-bold text-dark mb-1">
+                                                                <i class="bi bi-person-heart me-1 text-success"></i>Menores
+                                                            </label>
+                                                            <input type="number" name="menores" class="form-control rounded-3" min="0" max="10" value="{{ reserva.numero_menores }}" required title="Cantidad de menores (mínimo 0, máximo 10)">
+                                                        </div>
+                                                        <div class="col-12 col-md-4 mt-2 mt-md-0">
+                                                            <button type="submit" class="btn btn-dark w-100 rounded-3 py-2 fw-semibold shadow-sm d-flex align-items-center justify-content-center gap-1.5" title="Guardar cambios de personas en la reserva">
+                                                                <i class="bi  text-success"></i>
+                                                                <span>Guardar cambios</span>
+                                                            </button>
+                                                        </div>
+                                                    </div>
+                                                </form>
+                                            </div>
+                                        {% endif %}
+
+                                        <!-- Panel de Reducción de personas / Cancelación Parcial en reservas YA PAGADAS -->
+                                        {% if reserva.puede_reducir_personas_pagada %}
+                                            {% with politica=reserva.evaluar_politica_reduccion %}
+                                            <div id="reducir-panel-{{ reserva.id }}" class="d-none mt-3 p-3 bg-white rounded-4 border border-primary border-opacity-25 shadow-sm">
+                                                <div class="d-flex justify-content-between align-items-center mb-2">
+                                                    <h6 class="fw-bold text-primary mb-0">
+                                                        <i class="bi bi-person-dash-fill me-1"></i> Reducir participantes — Reserva #{{ reserva.id }}
+                                                    </h6>
+                                                    <button type="button" class="btn-close btn-sm" onclick="document.getElementById('reducir-panel-{{ reserva.id }}').classList.add('d-none');" aria-label="Cerrar"></button>
+                                                </div>
+
+                                                <div class="alert {% if politica.tramo == 'gratuita' or politica.tramo == 'favorable' %}alert-success{% elif politica.tramo == 'parcial' %}alert-warning{% else %}alert-danger{% endif %} rounded-3 py-2 px-3 small mb-3">
+                                                    <i class="bi bi-info-circle-fill me-1"></i>
+                                                    <strong>Términos y Condiciones aplicables ({{ politica.texto_anticipacion }}):</strong> {{ politica.descripcion }}
+                                                    <a href="{% url 'terminos' %}#reembolsos" class="alert-link ms-1">Ver política completa</a>
+                                                </div>
+
+                                                <form method="POST" action="{% url 'reducir_personas_reserva_pagada' reserva.id %}">
+                                                    {% csrf_token %}
+                                                    <div class="row g-2 mb-3">
+                                                        <div class="col-6">
+                                                            <label class="form-label small fw-bold">Nuevos Adultos (actual: {{ reserva.numero_adultos }})</label>
+                                                            <input type="number" name="adultos" class="form-control" min="1" max="{{ reserva.numero_adultos }}" value="{{ reserva.numero_adultos }}" required>
+                                                        </div>
+                                                        <div class="col-6">
+                                                            <label class="form-label small fw-bold">Nuevos Menores (actual: {{ reserva.numero_menores }})</label>
+                                                            <input type="number" name="menores" class="form-control" min="0" max="{{ reserva.numero_menores }}" value="{{ reserva.numero_menores }}" required>
+                                                        </div>
+                                                    </div>
+
+                                                    <input type="hidden" name="modalidad" value="reembolso">
+                                                    <div class="mb-3">
+                                                        <div class="border rounded-3 p-3 bg-light small">
+                                                            <div class="fw-bold text-dark mb-1">
+                                                                <i class="bi bi-bank me-1 text-success"></i>Reembolso parcial por transferencia bancaria
+                                                            </div>
+                                                            <span class="d-block text-muted">Se emite nota de crédito contable y el monto reembolsable (según la política de anticipación) se transfiere en 3 a 5 días hábiles con comprobante auditable en <strong>Mis Reembolsos</strong>.</span>
+                                                        </div>
+                                                    </div>
+
+                                                    <div class="mb-3">
+                                                        <label class="form-label small fw-bold">Motivo (opcional)</label>
+                                                        <input type="text" name="motivo" class="form-control form-control-sm" maxlength="200" placeholder="Ej: Dos acompañantes no podrán viajar">
+                                                    </div>
+
+                                                    <div class="d-flex flex-column-reverse flex-sm-row justify-content-end gap-2">
+                                                        <button type="button" class="btn btn-sm btn-outline-secondary rounded-pill px-3 py-2 py-sm-1 w-100 w-sm-auto" onclick="document.getElementById('reducir-panel-{{ reserva.id }}').classList.add('d-none');" title="Cancelar operación">Cancelar</button>
+                                                        <button type="submit" class="btn btn-sm btn-primary rounded-pill px-3 py-2 py-sm-1 fw-semibold w-100 w-sm-auto shadow-sm" title="Confirmar reducción y generar nota de crédito">
+                                                            <i class="bi bi-check2-circle me-1"></i> Confirmar reducción
+                                                        </button>
+                                                    </div>
+                                                </form>
+                                            </div>
+                                            {% endwith %}
+                                        {% endif %}
+                                    </div>
+                                    {% endif %}
+
+                                    <!-- Notas de Crédito emitidas para esta reserva -->
+                                    {% if reserva.notas_credito.all %}
+                                        <div class="mb-3 p-3 bg-light rounded-4 border">
+                                            <h6 class="fw-bold text-dark small mb-2">
+                                                <i class="bi bi-receipt-cutoff text-success me-1"></i> Notas de Crédito / Cancelaciones Parciales
+                                            </h6>
+                                            <div class="d-flex flex-column gap-2">
+                                                {% for nc in reserva.notas_credito.all %}
+                                                    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 bg-white p-2.5 rounded-3 border">
+                                                        <div class="small">
+                                                            <strong class="text-dark">{{ nc.codigo }}</strong>
+                                                            <span class="text-muted">· {{ nc.cupos_liberados }} cupo{{ nc.cupos_liberados|pluralize:"s" }} liberado{{ nc.cupos_liberados|pluralize:"s" }}</span>
+                                                            <div class="text-muted">
+                                                                {{ nc.get_modalidad_display }} · Devolución: <strong class="text-success">COP ${{ nc.monto_devuelto|floatformat:0|intcomma }}</strong>
+                                                                {% if nc.porcentaje_penalidad > 0 %}(Penalidad {{ nc.porcentaje_penalidad|floatformat:0 }}%){% endif %}
+                                                            </div>
+                                                        </div>
+                                                        <div class="d-flex align-items-center gap-2">
+                                                            <span class="badge rounded-pill {% if nc.estado == 'procesada' %}bg-success text-white{% elif nc.estado == 'pendiente_reembolso' %}bg-warning text-dark{% else %}bg-secondary text-white{% endif %}">
+                                                                {{ nc.get_estado_display }}
+                                                            </span>
+                                                            <a href="{% url 'ver_nota_credito' nc.id %}" class="btn btn-sm btn-outline-success rounded-pill px-2.5 py-0.5 fw-semibold" title="Ver comprobante de nota de crédito">
+                                                                <i class="bi bi-file-earmark-text me-1"></i> Ver Nota
+                                                            </a>
+                                                        </div>
+                                                    </div>
+                                                {% endfor %}
+                                            </div>
+                                        </div>
+                                    {% endif %}
+
+                                    <!-- Panel Inline de Cancelación (HTMX Directo sin Modales) -->
+                                    <div id="cancelar-panel-{{ reserva.id }}" class="d-none mt-3 p-3.5 bg-danger bg-opacity-10 rounded-4 border border-danger border-opacity-25">
+                                        <div class="d-flex justify-content-between align-items-center mb-2">
+                                            <h6 class="fw-bold text-danger mb-0">
+                                                <i class="bi bi-exclamation-triangle-fill me-1"></i> Cancelar Reserva #{{ reserva.id }}
+                                            </h6>
+                                            <button type="button" class="btn btn-sm btn-link text-secondary text-decoration-none p-0" onclick="document.getElementById('cancelar-panel-{{ reserva.id }}').classList.add('d-none');">
+                                                <i class="bi bi-x-lg"></i>
+                                            </button>
+                                        </div>
+
+                                        <form method="POST"
+                                              action="{% url 'cancelar_reserva_usuario' reserva.id %}"
+                                              hx-post="{% url 'cancelar_reserva_usuario' reserva.id %}"
+                                              hx-target="#mis-reservas-container"
+                                              hx-select="#mis-reservas-container"
+                                              hx-swap="outerHTML">
+                                            {% csrf_token %}
+
+                                            {% if not reserva.pago or reserva.pago.estado_transaccion == 'rechazado' %}
+                                                <div class="alert alert-success bg-white border border-success border-opacity-25 rounded-3 small py-2 px-3 mb-2.5 text-dark">
+                                                    <i class="bi bi-shield-check text-success me-1"></i>
+                                                    Esta reserva aún no tiene un pago confirmado. <strong>Se cancelará de inmediato sin penalidad ni costo alguno</strong>.
+                                                </div>
+                                            {% else %}
+                                                {% include "partials/politicas_cancelacion.html" with modo='cancelacion' %}
+                                            {% endif %}
+
+                                            <div class="mb-3 text-start">
+                                                <label for="motivo_{{ reserva.id }}" class="form-label fw-bold text-dark small mb-1">
+                                                    Motivo de la cancelación <span class="text-danger">*</span>
+                                                </label>
+                                                <textarea name="motivo_cancelacion" id="motivo_{{ reserva.id }}" class="form-control rounded-3" rows="2" placeholder="Cuéntanos brevemente la razón de la cancelación..." required></textarea>
+                                            </div>
+
+                                            <div class="d-flex flex-column-reverse flex-sm-row justify-content-end gap-2">
+                                                <button type="button" class="btn btn-sm btn-outline-secondary rounded-pill px-3 py-2 py-sm-1 w-100 w-sm-auto" onclick="document.getElementById('cancelar-panel-{{ reserva.id }}').classList.add('d-none');" title="Descartar cancelación">
+                                                    Descartar
+                                                </button>
+                                                <button type="submit" class="btn btn-sm btn-danger rounded-pill px-3.5 py-2 py-sm-1 fw-semibold shadow-sm w-100 w-sm-auto" title="Confirmar cancelación de la reserva">
+                                                    <i class="bi bi-trash3-fill me-1"></i> Confirmar Cancelación
+                                                </button>
+                                            </div>
+                                        </form>
+                                    </div>
+
+                                    <!-- Acciones y Botones Principales -->
+                                    <div class="mt-auto d-flex gap-2 flex-wrap pt-3 border-top align-items-center justify-content-between">
+                                        <div class="d-flex gap-2 flex-wrap align-items-center w-100 w-sm-auto">
+                                            {% with estado=reserva.estado_reserva %}
+
+                                                <!-- CASO 1: SIN PAGO O CON PAGO RECHAZADO -->
+                                                {% if not reserva.pago or reserva.pago.estado_transaccion == 'rechazado' %}
+                                                    {% if estado == 'pendiente' %}
+                                                        <a href="{% url 'enviar_comprobante' %}?reserva_id={{ reserva.id }}&tipo=reserva" class="btn btn-success rounded-pill px-4 py-2 shadow-sm fw-semibold w-100 w-sm-auto text-center" title="Enviar comprobante de pago para esta reserva">
+                                                            <i class="bi bi-wallet2 me-1"></i> {% if reserva.pago.estado_transaccion == 'rechazado' %}Corregir pago{% else %}Pagar reserva{% endif %}
+                                                        </a>
+                                                        
+                                                        <button type="button" 
+                                                                class="btn btn-outline-danger rounded-pill px-4 py-2 shadow-sm fw-semibold w-100 w-sm-auto"
+                                                                title="Cancelar esta reserva"
+                                                                onclick="var p = document.getElementById('cancelar-panel-{{ reserva.id }}'); p.classList.toggle('d-none');">
+                                                            <i class="bi bi-x-circle me-1"></i> Cancelar reserva
+                                                        </button>
+                                                    {% endif %}
+
+                                                <!-- CASO 2: CON PAGO REGISTRADO -->
+                                                {% else %}
+                                                    {% if estado == 'pendiente' or estado == 'confirmada' or reserva.estado_cancelacion == 'pendiente' %}
+                                                        {% if reserva.estado_cancelacion != 'pendiente' %}
+                                                            <button type="button" 
+                                                                    class="btn btn-danger rounded-pill px-4 py-2 shadow-sm fw-semibold w-100 w-sm-auto"
+                                                                    title="Cancelar esta reserva"
+                                                                    onclick="var p = document.getElementById('cancelar-panel-{{ reserva.id }}'); p.classList.toggle('d-none');">
+                                                                <i class="bi bi-x-circle me-1"></i> Cancelar reserva
+                                                            </button>
+                                                        {% else %}
+                                                            <span class="badge bg-warning text-dark border border-warning rounded-pill px-3 py-2 fw-semibold">
+                                                                <i class="bi bi-clock-history me-1"></i> Cancelación en revisión
+                                                            </span>
+                                                            <a href="{% url 'mis_cancelaciones' %}" class="btn btn-outline-secondary btn-sm rounded-pill px-3 py-1.5 fw-semibold" title="Ir a Mis Cancelaciones">
+                                                                <i class="bi bi-eye me-1"></i> Ver en Mis Cancelaciones
+                                                            </a>
+                                                        {% endif %}
+                                                    {% endif %}
+
+                                                    <!-- FACTURA SI YA ESTÁ CONFIRMADA -->
+                                                    {% if estado == 'confirmada' and reserva.pago and reserva.pago.estado_transaccion == 'aprobado' %}
+                                                        <a href="{% url 'ver_factura' reserva.id %}" target="_blank" class="btn btn-success rounded-pill px-4 py-2 shadow-sm fw-semibold w-100 w-sm-auto text-center" title="Abrir y visualizar factura">
+                                                            <i class="bi bi-file-earmark-ruled me-1"></i> Ver Factura
+                                                        </a>
+                                                    {% endif %}
+                                                {% endif %}
+
+                                            {% endwith %}
+                                        </div>
+
+                                        <div class="text-muted small mt-2 mt-sm-0">
+                                            <i class="bi bi-clock me-1"></i> Registrada el {{ reserva.fecha_registro|date:"d/m/Y H:i" }}
+                                        </div>
+                                    </div>
+
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="card border-0 shadow-sm rounded-4 bg-white text-center py-5">
+            <div class="mb-3 text-success">
+                <i class="bi bi-compass display-3 opacity-75"></i>
+            </div>
+            <h3 class="fw-bold text-dark">No hay aventuras {% if estado_filtro %}{{ estado_filtro }}s{% else %}reservadas{% endif %}</h3>
+            <p class="text-muted">Explora experiencias increíbles y planifica tu próxima aventura en Mongua.</p>
+            <div class="d-flex justify-content-center gap-2">
+                {% if estado_filtro %}
+                    <a href="{% url 'mis_reservas_usuario' %}"
+                       hx-get="{% url 'mis_reservas_usuario' %}" 
+                       hx-target="#mis-reservas-container" 
+                       hx-select="#mis-reservas-container"
+                       hx-swap="outerHTML" 
+                       hx-push-url="true" 
+                       class="btn btn-outline-secondary rounded-pill px-4 py-2">
+                        Ver todas
+                    </a>
+                {% endif %}
+                <a href="{% url 'tours' %}" class="btn btn-success rounded-pill px-4 py-2">Explorar destinos</a>
+            </div>
+        </div>
+    {% endif %}
+
+</div>
+
+{% endblock %}
